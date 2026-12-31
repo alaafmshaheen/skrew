@@ -151,7 +151,7 @@ input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-
 /* side seats only as wide as their cards; piles shrink to fit the middle */
 .table .opp.side{width:min-content;min-width:0}
 .table .mid{container-type:inline-size}
-.table .pile-row{--pw:min(clamp(50px,calc(16*var(--U)*var(--kp)),132px),36cqw);gap:min(clamp(14px,6vw,28px),8cqw)}
+.table .pile-row{--pw:min(clamp(calc(50px*var(--fk,1)),calc(16*var(--U)*var(--kp)),132px),36cqw);gap:min(clamp(14px,6vw,28px),8cqw)}
 .opp-drawn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--brass-2)}
 .opp-drawn .card{--w:40px;transform:rotate(-5deg);box-shadow:0 6px 14px var(--shadow),0 0 0 2px var(--brass-2)}
 .pile{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
@@ -272,8 +272,10 @@ input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-
 .center-msg{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center}
 
 /* ---- responsive sizes: every card size follows the screen (width and height) ---- */
-:root{--U:min(1vw,.62vh);--km:1;--kp:1;--ko:1}
-@media (orientation:landscape){:root{--U:min(1vw,.72vh)}
+:root{--U0:min(1vw,.62vh);--km:1;--kp:1;--ko:1}
+body{--U:calc(var(--U0)*var(--fk,1))}
+body.fit1{--fk:.88}body.fit2{--fk:.78}body.fit3{--fk:.68}body.fit4{--fk:.6}
+@media (orientation:landscape){:root{--U0:min(1vw,.72vh)}
   html #app{max-width:min(1180px,100%)}
   .pile-row .held-acts{flex-wrap:nowrap}
   .held-acts .btn{white-space:nowrap}
@@ -287,15 +289,15 @@ body.bigc{--km:1.25;--kp:1.15;--ko:1.15}
 @media (orientation:portrait) and (max-width:600px){body.bigc{--ko:1;--kp:1.06}}
 @media (orientation:landscape) and (max-height:560px){body.bigc{--kp:1;--ko:1.1;--km:1.2}}
 #app{max-width:max(640px,min(1180px,135vh))}
-.me .hand .card,.me .slot.empty{--w:min(clamp(52px,calc(17*var(--U)*var(--km)),150px),calc((100vw - 100px)/4))}
-.card.c-side,.opp.side .slot.empty{--w:clamp(32px,calc(10*var(--U)*var(--ko)),90px)}
-.c-xs,.opp.top .slot.empty{--w:clamp(28px,calc(9*var(--U)*var(--ko)),82px)}
+.me .hand .card,.me .slot.empty{--w:min(clamp(calc(52px*var(--fk,1)),calc(17*var(--U)*var(--km)),150px),calc((100vw - 100px)/4))}
+.card.c-side,.opp.side .slot.empty{--w:clamp(calc(32px*var(--fk,1)),calc(10*var(--U)*var(--ko)),90px)}
+.c-xs,.opp.top .slot.empty{--w:clamp(calc(28px*var(--fk,1)),calc(9*var(--U)*var(--ko)),82px)}
 .c-op,.opps .slot.empty{--w:clamp(36px,calc(10*var(--U)*var(--ko)),90px)}
-.pile-row{--pw:clamp(50px,calc(16*var(--U)*var(--kp)),132px)}
-.held .card{--w:clamp(64px,calc(24*var(--U)*var(--kp)),170px)}
+.pile-row{--pw:clamp(calc(50px*var(--fk,1)),calc(16*var(--U)*var(--kp)),132px)}
+.held .card{--w:clamp(calc(64px*var(--fk,1)),calc(24*var(--U)*var(--kp)),170px)}
 .opp-drawn .card{--w:clamp(34px,calc(10*var(--U)*var(--ko)),90px)}
 .opp.side{width:auto;min-width:84px}
-.opp.side .hand{grid-template-columns:repeat(2,var(--w,34px));--w:clamp(32px,calc(10*var(--U)*var(--ko)),90px)}
+.opp.side .hand{grid-template-columns:repeat(2,var(--w,34px));--w:clamp(calc(32px*var(--fk,1)),calc(10*var(--U)*var(--ko)),90px)}
 .opp.top{max-width:none}
 .me .hand{gap:clamp(6px,calc(2*var(--U)),18px)}
 @media (min-width:700px) and (min-height:700px){
@@ -308,7 +310,7 @@ body.bigc{--km:1.25;--kp:1.15;--ko:1.15}
 }
 /* short landscape (phone on its side): put names beside cards so everything fits in one screen */
 @media (orientation:landscape) and (max-height:560px){
-  :root{--U:min(.7vw,.8vh)}
+  :root{--U0:min(.7vw,.8vh)}
   .opp.side{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center}
   .opp.side .who{flex-basis:100%}
   .opp.side .slot .n,.opp.top .slot .n{display:none}
@@ -335,7 +337,13 @@ body.bigc{--km:1.25;--kp:1.15;--ko:1.15}
   .held-acts{grid-area:a;flex-wrap:nowrap}
   .pile-row .held{max-width:none}
 }
-@media (orientation:portrait) and (max-height:740px){.held .card{--w:clamp(60px,calc(20*var(--U)*var(--kp)),150px)}}
+@media (orientation:portrait) and (max-height:740px){.held .card{--w:clamp(calc(60px*var(--fk,1)),calc(20*var(--U)*var(--kp)),150px)}}
+/* when the fit factor kicks in, the held card sits beside its label and buttons */
+body.fit2 .held,body.fit3 .held,body.fit4 .held{display:grid;grid-template-columns:auto auto;grid-template-areas:"c l" "c a";align-items:center;justify-content:center;column-gap:10px;row-gap:6px}
+body.fit2 .held>.card,body.fit3 .held>.card,body.fit4 .held>.card{grid-area:c}
+body.fit2 .held .hlbl,body.fit3 .held .hlbl,body.fit4 .held .hlbl{grid-area:l;white-space:normal;max-width:170px;text-align:center;line-height:1.35;border-radius:10px}
+body.fit2 .held-acts,body.fit3 .held-acts,body.fit4 .held-acts{grid-area:a;flex-wrap:nowrap}
+body.fit3 .me .hint,body.fit4 .me .hint,body.fit3 .log,body.fit4 .log{display:none}
 
 /* lobby on one screen */
 .home.lobby{justify-content:flex-start;gap:10px;max-width:640px}
@@ -1150,8 +1158,21 @@ function slotHTML(s,pid,i,sz){
 }
 
 const shortLand=()=>matchMedia('(orientation:landscape)').matches;
-let lastShape='';addEventListener('resize',()=>{const k=shortLand()+'';if(k!==lastShape){lastShape=k;if(S&&S.status!=='lobby')render()}});
-function render(){if(!S)return;lastShape=shortLand()+'';if(S.status==='lobby')return renderLobby(S);renderGame(S)}
+let lastShape='',fitT=null;addEventListener('resize',()=>{const k=shortLand()+'';if(k!==lastShape){lastShape=k;if(S&&S.status!=='lobby')render()}else{clearTimeout(fitT);fitT=setTimeout(()=>{if(S&&S.status!=='lobby')fitLayout()},150)}});
+function overflowing(){
+  const over=el=>el&&el.scrollHeight>el.clientHeight+2;
+  if(over(app))return true;
+  if(over(app.querySelector('.mid')))return true;
+  for(const el of app.querySelectorAll('.seat-r,.seat-l,.seat-top,.table'))if(over(el))return true;
+  return false;
+}
+function fitLayout(){
+  const cls=['fit1','fit2','fit3','fit4'],b=document.body;
+  b.classList.remove(...cls);
+  if(!app.querySelector('.me'))return;
+  for(let k=0;k<cls.length&&overflowing();k++){b.classList.remove(...cls);b.classList.add(cls[k])}
+}
+function render(){if(!S)return;lastShape=shortLand()+'';if(S.status==='lobby'){document.body.classList.remove('fit1','fit2','fit3','fit4');return renderLobby(S)}renderGame(S);fitLayout()}
 
 const SPEAKER_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const SPEAKER_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
@@ -1266,7 +1287,7 @@ function renderGame(s){
   const top=floorTop(s);
   const lastLog=(s.log||[]).slice(-1)[0];
   const hasDrawn=s.status==='playing'&&s.drawn!=null,pub=s.drawnFrom==='discard',fem=(meP&&meP.g==='f');
-  const heldHTML=hasDrawn&&mine?`<div class="held${!pub?' swipe':''}" data-zone="drawn" data-face="${s.drawn}" data-label="${pub?'ورقة الأرض':'الورقة اللي سحبتها'}">${faceHTML(s.drawn,'')}<span class="hlbl">${pub?(fem?'أخذتي من الأرض · اختاري ورقة تبدّلينها':'أخذت من الأرض · اختر ورقة تبدّلها'):(info(T(s.drawn)).cmd&&!ui.keepMode?(fem?'سحبتي ورقة أمر · استخدميها أو احتفظي فيها':'سحبت ورقة أمر · استخدمها أو احتفظ فيها'):info(T(s.drawn)).cmd?(fem?'اختاري الورقة اللي تطلع بدالها':'اختر الورقة اللي تطلع بدالها'):(fem?'سحبتي · اسحبيها للأرض أو اضغطي ورقتك':'سحبت · اسحبها للأرض أو اضغط ورقتك'))}</span>${!pub&&info(T(s.drawn)).cmd&&canWrite?`<span class="held-acts">${ui.keepMode?`<button class="btn sm ghost" data-a="keepBack">رجوع</button>`:`<button class="btn sm primary" data-a="discard">${fem?'استخدميها':'استخدمها'}</button><button class="btn sm" data-a="keepMode">احتفظ فيها</button>`}</span>`:''}</div>`:'';
+  const heldHTML=hasDrawn&&mine?`<div class="held${!pub?' swipe':''}" data-zone="drawn" data-face="${s.drawn}" data-label="${pub?'ورقة الأرض':'الورقة اللي سحبتها'}">${faceHTML(s.drawn,'')}<span class="hlbl">${pub?(fem?'أخذتي من الأرض · اختاري ورقة تبدّلينها':'أخذت من الأرض · اختر ورقة تبدّلها'):(info(T(s.drawn)).cmd&&!ui.keepMode?(fem?'سحبتي ورقة أمر · استخدميها أو احتفظي فيها':'سحبت ورقة أمر · استخدمها أو احتفظ فيها'):info(T(s.drawn)).cmd?(fem?'اختاري الورقة اللي تطلع بدالها':'اختر الورقة اللي تطلع بدالها'):info(T(s.drawn)).must?(fem?'هذي الورقة لازم ترميها':'هذي الورقة لازم ترميها'):(fem?'سحبتي · ارميها أو اضغطي ورقتك تبدّليها':'سحبت · ارمها أو اضغط ورقتك تبدّلها'))}</span>${!pub&&info(T(s.drawn)).cmd&&canWrite?`<span class="held-acts">${ui.keepMode?`<button class="btn sm ghost" data-a="keepBack">رجوع</button>`:`<button class="btn sm primary" data-a="discard">${fem?'استخدميها':'استخدمها'}</button><button class="btn sm" data-a="keepMode">احتفظ فيها</button>`}</span>`:!pub&&canWrite&&ui.mode!=='throw'?`<span class="held-acts"><button class="btn sm primary" data-a="discard">${fem?'ارميها':'ارمها'}</button></span>`:''}</div>`:'';
   const oppDrawn=p=>hasDrawn&&!mine&&cur.id===p.id?`<span class="opp-drawn-anchor" data-zone="drawn" aria-hidden="true">${backHTML('')}</span>`:'';
   const floorStack=()=>{const last=s.discard.slice(-3);if(!last.length)return '<div class="card empty-pile"></div>';
     return `<span class="floorstack">${last.map((id,k)=>{const r=((id*37)%19)-9,dx=((id*13)%7)-3;return `<span class="fl${k===last.length-1?' top':''}" style="transform:translate(${dx}px,${-k*2}px) rotate(${r}deg)">${faceHTML(id,'')}</span>`}).join('')}</span>`};
@@ -1296,7 +1317,7 @@ function renderGame(s){
       }
       if(mine&&s.phase==='drawn'&&ui.mode!=='throw'&&s.drawnFrom!=='discard'){
         const f=info(T(s.drawn));
-        if(!f.cmd)b.push(`<button class="btn primary" data-a="discard">ارمها</button>`);
+        /* throw / use / keep buttons live on the held card */
       }
       if(mine&&s.phase==='action'&&ui.mode!=='throw'){
         const t=s.action.type;
