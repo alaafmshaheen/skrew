@@ -135,6 +135,13 @@ input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-
 .held-acts .btn{box-shadow:0 4px 12px var(--shadow)}
 .held .hlbl{font-size:12px;font-weight:800;color:var(--brass-2);background:var(--table);border:1px solid var(--brass-dk);border-radius:99px;padding:2px 10px;white-space:nowrap}
 .held.swipe .card{touch-action:none;cursor:grab}
+.opp{position:relative}
+.opp-drawn-anchor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);visibility:hidden;pointer-events:none}
+.opp-drawn-anchor .card{--w:34px}
+/* side seats only as wide as their cards; piles shrink to fit the middle */
+.table .opp.side{width:min-content;min-width:0}
+.table .mid{container-type:inline-size}
+.table .pile-row{--pw:min(clamp(50px,calc(16*var(--U)*var(--kp)),132px),36cqw);gap:min(clamp(14px,6vw,28px),8cqw)}
 .opp-drawn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--brass-2)}
 .opp-drawn .card{--w:40px;transform:rotate(-5deg);box-shadow:0 6px 14px var(--shadow),0 0 0 2px var(--brass-2)}
 .pile{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
@@ -1231,14 +1238,14 @@ function renderGame(s){
   const lastLog=(s.log||[]).slice(-1)[0];
   const hasDrawn=s.status==='playing'&&s.drawn!=null,pub=s.drawnFrom==='discard',fem=(meP&&meP.g==='f');
   const heldHTML=hasDrawn&&mine?`<div class="held${!pub?' swipe':''}" data-zone="drawn" data-face="${s.drawn}" data-label="${pub?'ورقة الأرض':'الورقة اللي سحبتها'}">${faceHTML(s.drawn,'')}<span class="hlbl">${pub?(fem?'أخذتي من الأرض · اختاري ورقة تبدّلينها':'أخذت من الأرض · اختر ورقة تبدّلها'):(info(T(s.drawn)).cmd&&!ui.keepMode?(fem?'سحبتي ورقة أمر · استخدميها أو احتفظي فيها':'سحبت ورقة أمر · استخدمها أو احتفظ فيها'):info(T(s.drawn)).cmd?(fem?'اختاري الورقة اللي تطلع بدالها':'اختر الورقة اللي تطلع بدالها'):(fem?'سحبتي · اسحبيها للأرض أو اضغطي ورقتك':'سحبت · اسحبها للأرض أو اضغط ورقتك'))}</span>${!pub&&info(T(s.drawn)).cmd&&canWrite?`<span class="held-acts">${ui.keepMode?`<button class="btn sm ghost" data-a="keepBack">رجوع</button>`:`<button class="btn sm primary" data-a="discard">${fem?'استخدميها':'استخدمها'}</button><button class="btn sm" data-a="keepMode">احتفظ فيها</button>`}</span>`:''}</div>`:'';
-  const oppDrawn=p=>hasDrawn&&!mine&&cur.id===p.id?`<div class="opp-drawn" data-zone="drawn" ${pub?`data-face="${s.drawn}" data-label="ورقة الأرض"`:''}>${pub?faceHTML(s.drawn,''):backHTML('')}<span>${pub?(p.g==='f'?'أخذت من الأرض':'أخذ من الأرض'):(p.g==='f'?'سحبت':'سحب')}</span></div>`:'';
+  const oppDrawn=p=>hasDrawn&&!mine&&cur.id===p.id?`<span class="opp-drawn-anchor" data-zone="drawn" aria-hidden="true">${backHTML('')}</span>`:'';
   const floorStack=()=>{const last=s.discard.slice(-3);if(!last.length)return '<div class="card empty-pile"></div>';
     return `<span class="floorstack">${last.map((id,k)=>{const r=((id*37)%19)-9,dx=((id*13)%7)-3;return `<span class="fl${k===last.length-1?' top':''}" style="transform:translate(${dx}px,${-k*2}px) rotate(${r}deg)">${faceHTML(id,'')}</span>`}).join('')}</span>`};
   const deckCan=mine&&s.phase==='draw'&&ui.mode!=='throw'&&canWrite&&!out;
   const floorCan=canTakeFloor(s)&&!out;
 
   const oppHTML=(p,v)=>`<div class="opp ${v} ${s.status==='playing'&&cur.id===p.id?'turn':''} ${gone(s,p.id)?'gone':''}">
-      <div class="who"><div class="nm"><i class="pdot" style="--pc:${pcol(s,p.id)}"></i>${esc(p.name)}</div><div class="sc">${totalScore(s,p.id)} نقطة</div>${s.status==='playing'&&cur.id===p.id?`<span class="chip gold">${p.g==='f'?'دورها':'دوره'}</span>`:''}
+      <div class="who"><div class="nm"><i class="pdot" style="--pc:${pcol(s,p.id)}"></i>${esc(p.name)}</div><div class="sc">${totalScore(s,p.id)} نقطة</div>${s.status==='playing'&&cur.id===p.id?`<span class="chip gold">${hasDrawn?(pub?(p.g==='f'?'أخذت من الأرض':'أخذ من الأرض'):(p.g==='f'?'سحبت':'سحب')):(p.g==='f'?'دورها':'دوره')}</span>`:''}
       ${p.bot?'<span class="chip">كمبيوتر</span> ':''}${gone(s,p.id)?'<span class="chip">طلع</span>':s.screwBy===p.id?`<span class="chip red">${said(s,p.id)} سكرو</span>`:s.status==='peek'&&s.ready[p.id]?'<span class="chip green">جاهز</span>':''}</div>
       <div class="hand">${s.hands[p.id].map((_,i)=>slotHTML(s,p.id,i,v==='side'?'c-side':v==='top'?'c-xs':'c-op')).join('')}</div>
       ${oppDrawn(p)}
