@@ -58,6 +58,13 @@ button{font:inherit;color:inherit}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grow{flex:1}
 
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{appearance:none;border:2px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--rail),transparent 25%);padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--fg);font:inherit;box-shadow:0 4px 0 var(--table)}
+.pick:active{transform:translateY(2px)}
+.pick .pi{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;background:linear-gradient(var(--brass-2),var(--brass));color:var(--ink)}
+.pick b{font-size:19px}.pick small{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.35}
+.steph{font-family:var(--font-display);font-weight:400;font-size:28px;color:var(--brass);margin:0;text-align:center}
+.home{max-width:480px;width:100%;margin-inline:auto}
 .home{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;overflow:auto}
 .mark{font-family:var(--font-display);font-size:clamp(84px,30vw,150px);line-height:.9;color:var(--brass);text-align:center;text-shadow:0 5px 0 var(--brass-dk),0 12px 24px var(--shadow)}
 .mark small{display:block;font-family:var(--font-body);font-size:15px;font-weight:700;color:var(--muted);text-shadow:none;margin-top:14px}
@@ -124,6 +131,8 @@ input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-
 .held{position:relative;z-index:3;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;margin-bottom:-4px;pointer-events:none}
 .held>*{pointer-events:auto}
 .held .card{--w:min(25vw,100px);transform:rotate(-3deg);box-shadow:0 14px 30px var(--shadow),0 0 0 3px var(--brass-2)}
+.held-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.held-acts .btn{box-shadow:0 4px 12px var(--shadow)}
 .held .hlbl{font-size:12px;font-weight:800;color:var(--brass-2);background:var(--table);border:1px solid var(--brass-dk);border-radius:99px;padding:2px 10px;white-space:nowrap}
 .held.swipe .card{touch-action:none;cursor:grab}
 .opp-drawn{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:var(--brass-2)}
@@ -244,6 +253,72 @@ input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--ivory);border:1px solid var(--brass-dk);padding:10px 16px;border-radius:12px;font-weight:700;z-index:30;max-width:calc(100% - 32px);text-align:center;box-shadow:0 6px 20px var(--shadow)}
 .center-msg{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center}
+
+/* ---- responsive sizes: every card size follows the screen (width and height) ---- */
+:root{--U:min(1vw,.62vh);--km:1;--kp:1;--ko:1}
+@media (orientation:landscape){:root{--U:min(1vw,.72vh)}
+  html #app{max-width:min(1180px,100%)}
+  .pile-row .held-acts{flex-wrap:nowrap}
+  .held-acts .btn{white-space:nowrap}
+  .pile-row{align-items:center}
+  .pile-row .held{margin:0;flex-direction:column}
+  .pile-row .held .card{transform:rotate(-3deg)}
+  .pile-row .held{max-width:min(210px,44%)}
+  .pile-row .held .hlbl{white-space:normal;text-align:center;line-height:1.35;border-radius:10px}
+  .pile-row .held-acts .btn{padding:6px 9px;font-size:13px}}
+body.bigc{--km:1.25;--kp:1.15;--ko:1.15}
+@media (orientation:portrait) and (max-width:600px){body.bigc{--ko:1;--kp:1.06}}
+@media (orientation:landscape) and (max-height:560px){body.bigc{--kp:1;--ko:1.1;--km:1.2}}
+#app{max-width:max(640px,min(1180px,135vh))}
+.me .hand .card,.me .slot.empty{--w:min(clamp(52px,calc(17*var(--U)*var(--km)),150px),calc((100vw - 100px)/4))}
+.card.c-side,.opp.side .slot.empty{--w:clamp(32px,calc(10*var(--U)*var(--ko)),90px)}
+.c-xs,.opp.top .slot.empty{--w:clamp(28px,calc(9*var(--U)*var(--ko)),82px)}
+.c-op,.opps .slot.empty{--w:clamp(36px,calc(10*var(--U)*var(--ko)),90px)}
+.pile-row{--pw:clamp(50px,calc(16*var(--U)*var(--kp)),132px)}
+.held .card{--w:clamp(64px,calc(24*var(--U)*var(--kp)),170px)}
+.opp-drawn .card{--w:clamp(34px,calc(10*var(--U)*var(--ko)),90px)}
+.opp.side{width:auto;min-width:84px}
+.opp.side .hand{grid-template-columns:repeat(2,var(--w,34px));--w:clamp(32px,calc(10*var(--U)*var(--ko)),90px)}
+.opp.top{max-width:none}
+.me .hand{gap:clamp(6px,calc(2*var(--U)),18px)}
+@media (min-width:700px) and (min-height:700px){
+  body{font-size:17px}
+  .opp .nm{font-size:17px}.opp .sc{font-size:14px}
+  .status{font-size:19px}.status .sub{font-size:15px}
+  .held .hlbl,.hint,.log,.slot .n,.pile{font-size:14px}
+  .mid-acts{max-width:560px}.mid-acts .btn,.tbl .mid-acts .btn{font-size:16px;padding:11px 14px}
+  .top .ttl{font-size:32px}
+}
+/* short landscape (phone on its side): put names beside cards so everything fits in one screen */
+@media (orientation:landscape) and (max-height:560px){
+  :root{--U:min(.7vw,.8vh)}
+  .opp.side{flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center}
+  .opp.side .who{flex-basis:100%}
+  .opp.side .slot .n,.opp.top .slot .n{display:none}
+  #app{padding-block:4px;gap:4px;padding-inline:max(10px,env(safe-area-inset-left,0px))}
+  .top .ttl{font-size:20px}.top .btn.sm{padding:4px 9px;font-size:13px}.top .btn.icon{width:30px;height:30px}
+  .table{gap:6px}
+  .opp.top{flex-direction:row;padding:4px 8px;gap:8px;flex:0 1 auto}
+  .opp.side{padding:4px;gap:3px}
+  .opp.side .who .sc,.opp.top .who .sc{display:none}
+  .me{flex-direction:row;align-items:center;padding:6px 10px;gap:12px}
+  .me .head{flex-direction:column;align-items:flex-start;gap:4px;min-width:90px}
+  .me .hand{flex:1;flex-wrap:nowrap}
+  .me .hint{display:none}
+  .mid{gap:4px}.status{min-height:0;font-size:14px}.status .sub{font-size:12px}.log{display:none}
+  .mid-acts .btn{padding:6px 10px}
+  .pile-row .held .hlbl{font-size:11px;padding:1px 8px}
+  .pile-row .held{gap:4px}
+}
+/* short screens: the held card sits beside its label and buttons, so it takes less height */
+@media (orientation:landscape) and (max-height:560px),(orientation:portrait) and (max-height:740px){
+  .held{display:grid;grid-template-columns:auto auto;grid-template-areas:"c l" "c a";align-items:center;justify-content:center;column-gap:10px;row-gap:6px}
+  .held>.card{grid-area:c}
+  .held .hlbl{grid-area:l;white-space:normal;max-width:170px;text-align:center;line-height:1.35;border-radius:10px}
+  .held-acts{grid-area:a;flex-wrap:nowrap}
+  .pile-row .held{max-width:none}
+}
+@media (orientation:portrait) and (max-height:740px){.held .card{--w:clamp(60px,calc(20*var(--U)*var(--kp)),150px)}}
 </style>
 </head>
 <body>
@@ -346,6 +421,12 @@ function newRound(s){
   const n0=s.players.length,dr=s.dir===-1?-1:1;
   s.turn=(((s.round-1)*dr)%n0+n0)%n0;
   for(let k=0;k<n0&&gone(s,s.players[s.turn].id);k++)s.turn=((s.turn+dr)%n0+n0)%n0;
+  const pr=s.round>1?s.result:null;
+  if(pr&&pr.totals){
+    const cand=s.players.map((p,i)=>({p,i})).filter(o=>!gone(s,o.p.id)&&o.p.id in pr.totals);
+    if(cand.length){const mn=Math.min(...cand.map(o=>pr.totals[o.p.id]));const tied=cand.filter(o=>pr.totals[o.p.id]===mn);
+      const w=tied.find(o=>o.p.id===pr.caller)||tied[0];s.turn=w.i;}
+  }
   s.phase='draw';s.drawn=null;s.drawnFrom=null;s.action=null;s.screwBy=null;s.thiefGuess=null;s.result=null;s.flash=null;
   fx(s,null,'shuffle');addLog(s,`بدأت الجولة ${s.round}`);
 }
@@ -384,6 +465,20 @@ function endTurn(s){
     if(!gone(s,pid)){s.turn=idx;return}
   }
   finishRound(s);
+}
+function actionPossible(s,me,t){
+  const mine=(s.hands[me]||[]).some(c=>c!=null);
+  const opps=active(s).filter(p=>p.id!==me&&(s.hands[p.id]||[]).some(c=>c!=null));
+  const free=opps.filter(p=>s.screwBy!==p.id);
+  switch(t){
+    case 'peekSelf':case 'basra':return mine;
+    case 'peekOther':return opps.length>0;
+    case 'swap':case 'take':return mine&&free.length>0;
+    case 'heel':return (s.hands[me]||[]).filter(c=>c!=null).length>=2||opps.length>0;
+    case 'seeswap':return opps.length>0;
+    case 'free':return true;
+  }
+  return false;
 }
 const isTurn=(s,me)=>s.status==='playing'&&s.players[s.turn]?.id===me;
 const has=(s,p,i)=>!!s.hands[p]&&s.hands[p][i]!=null;
@@ -481,6 +576,7 @@ const ACT={
   },
   skipAction(s,me){
     if(!isTurn(s,me)||s.phase!=='action')return E('مو دورك');
+    if(actionPossible(s,me,s.action.type))return E('لازم تستخدم الأمر');
     addLog(s,`${pname(s,me)} ما استخدم ${CMD_NAME[s.action.type]}`,me);endTurn(s);return{};
   },
   chooseCmd(s,me,{type}){
@@ -548,6 +644,7 @@ const ACT={
   },
   throwCard(s,me,{slot}){
     if(s.status!=='playing')return E('');
+    if(!isTurn(s,me)||(s.phase!=='draw'&&s.phase!=='burned'))return E('تقدر تحرق بدورك بس');
     if(s.screwBy===me)return E('قلت سكرو، أوراقك مقفولة');
     if(!has(s,me,slot))return E('');
     const top=s.discard[s.discard.length-1];if(top==null)return E('ما في ورقة على الأرض');
@@ -701,7 +798,7 @@ function watch(c){
     adopt(d);
   },()=>toast('انقطع الاتصال، حدّث الصفحة'));
 }
-function leaveLocal(){unsub?.();unsub=null;S=null;gameRef=null;code=null;lsSet('skrew.code',null);zoomCb=null;hideZoom();closeSheet();renderHome()}
+function leaveLocal(){ui.homeStep=null;unsub?.();unsub=null;S=null;gameRef=null;code=null;lsSet('skrew.code',null);zoomCb=null;hideZoom();closeSheet();renderHome()}
 
 function onState(prev){
   const s=S;
@@ -908,7 +1005,7 @@ function myPicksBusy(s){
   return false;
 }
 function canBurn(s,pid,i){
-  return pid===me&&has(s,pid,i)&&canWrite&&s.status==='playing'&&s.screwBy!==me&&!gone(s,me)&&s.discard.length>0&&!myPicksBusy(s);
+  return pid===me&&isTurn(s,me)&&(s.phase==='draw'||s.phase==='burned')&&has(s,pid,i)&&canWrite&&s.status==='playing'&&s.screwBy!==me&&!gone(s,me)&&s.discard.length>0&&!myPicksBusy(s);
 }
 function canPick(s,pid,i){
   if(!has(s,pid,i)||!canWrite||s.status!=='playing')return false;
@@ -956,10 +1053,15 @@ function slotHTML(s,pid,i,sz){
   return `<button class="slot${can?' can':''}${sel?' sel':''}${pk?' pk':''}${tt?' tt':''}${fl?' flash':''}" ${fl?`style="--fc:${fl}"`:''} data-p="${esc(pid)}" data-s="${i}" ${up?`data-face="${c}" data-label="${esc(lbl)}"`:''} aria-disabled="${can?'false':'true'}" aria-label="ورقة ${i+1}">${face}<span class="n">${i+1}</span></button>`;
 }
 
-function render(){if(!S)return;if(S.status==='lobby')return renderLobby(S);renderGame(S)}
+const shortLand=()=>matchMedia('(orientation:landscape)').matches;
+let lastShape='';addEventListener('resize',()=>{const k=shortLand()+'';if(k!==lastShape){lastShape=k;if(S&&S.status!=='lobby')render()}});
+function render(){if(!S)return;lastShape=shortLand()+'';if(S.status==='lobby')return renderLobby(S);renderGame(S)}
 
 const SPEAKER_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const SPEAKER_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+const BIG_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg>',BIG_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg>';
+document.body.classList.toggle('bigc',lsGet('skrew.big')==='on');
+const bigBtn=()=>{const on=document.body.classList.contains('bigc');return `<button class="btn sm ghost icon" data-a="bigc" aria-label="${on?'صغّر الأوراق':'كبّر الأوراق'}" title="${on?'صغّر الأوراق':'كبّر الأوراق'}">${on?BIG_ON:BIG_OFF}</button>`};
 const soundBtn=()=>`<button class="btn sm ghost icon" data-a="sound" aria-label="${SFX.on?'كتم الصوت':'تشغيل الصوت'}">${SFX.on?SPEAKER_ON:SPEAKER_OFF}</button>`;
 
 function renderHome(msg){
@@ -967,19 +1069,24 @@ function renderHome(msg){
   app.innerHTML=`<div class="home">
     <div class="mark">سكرو<small>العبوها أونلاين، كل واحد من جواله</small></div>
     ${msg?`<p class="err" style="text-align:center">${esc(msg)}</p>`:''}
+    ${!ui.homeStep?`
+    <div class="choose">
+      <button class="pick" data-a="homeStep" data-step="create"><span class="pi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><b>أنشئ غرفة</b><small>تاخذ رمز وتبعته لصحابك</small></button>
+      <button class="pick" data-a="homeStep" data-step="join"><span class="pi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11M10 7l5 5-5 5"/></svg></span><b>ادخل غرفة</b><small>عندك رمز من صاحبك</small></button>
+    </div>
+    <button class="btn" data-a="homeStep" data-step="bots">العب ضد الكمبيوتر</button>
+    <button class="btn ghost" data-a="rules">القواعد</button>`:`
     <div class="panel">
-      <label for="nm">اسمك في اللعبة</label>
-      <input id="nm" type="text" maxlength="14" value="${esc(nm)}" placeholder="مثلاً: آلاء" autocomplete="nickname">
+      <h2 class="steph">${ui.homeStep==='join'?'ادخل غرفة':ui.homeStep==='bots'?'العب ضد الكمبيوتر':'أنشئ غرفة'}</h2>
+      ${ui.homeStep==='join'?`<label for="jc">رمز الغرفة</label>
+      <input id="jc" class="code" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text">`:''}
+      <label for="nm">اسمك</label>
+      <input id="nm" type="text" maxlength="14" value="${esc(nm)}" autocomplete="nickname">
       <div class="seg" role="group" aria-label="ولد أو بنت"><button class="btn sm ${myG()==='f'?'on':''}" data-a="setG" data-g="f">بنت</button><button class="btn sm ${myG()==='m'?'on':''}" data-a="setG" data-g="m">ولد</button></div>
-      <button class="btn primary" data-a="create" ${ui.creating?'disabled':''}>لعبة جديدة</button>
-      <button class="btn" data-a="createBots" ${ui.creating?'disabled':''}>العب ضد الكمبيوتر</button>
-    </div>
-    <div class="panel">
-      <label for="jc">عندك رمز من صاحبك؟</label>
-      <div class="row"><input id="jc" class="code grow" type="text" maxlength="4" placeholder="ABCD" autocomplete="off"><button class="btn" data-a="join">انضم</button></div>
       ${ui.homeErr?`<p class="err">${esc(ui.homeErr)}</p>`:''}
-    </div>
-    <button class="btn ghost" data-a="rules">القواعد</button>
+      <button class="btn primary" data-a="${ui.homeStep==='join'?'join':ui.homeStep==='bots'?'createBots':'create'}" ${ui.creating?'disabled':''}>${ui.homeStep==='join'?'ادخل':ui.homeStep==='bots'?'ابدأ':'أنشئ الغرفة'}</button>
+      <button class="btn ghost" data-a="homeStep" data-step="">رجوع</button>
+    </div>`}
   </div>`;
 }
 function blocked(msg){app.innerHTML=`<div class="center-msg"><div class="mark">سكرو</div><p style="max-width:34ch">${msg}</p></div>`}
@@ -1053,7 +1160,7 @@ function renderGame(s){
   const top=floorTop(s);
   const lastLog=(s.log||[]).slice(-1)[0];
   const hasDrawn=s.status==='playing'&&s.drawn!=null,pub=s.drawnFrom==='discard',fem=(meP&&meP.g==='f');
-  const heldHTML=hasDrawn&&mine?`<div class="held${!pub?' swipe':''}" data-zone="drawn" data-face="${s.drawn}" data-label="${pub?'ورقة الأرض':'الورقة اللي سحبتها'}">${faceHTML(s.drawn,'')}<span class="hlbl">${pub?(fem?'أخذتي من الأرض · اختاري ورقة تبدّلينها':'أخذت من الأرض · اختر ورقة تبدّلها'):(fem?'سحبتي · اسحبيها للأرض أو اضغطي ورقتك':'سحبت · اسحبها للأرض أو اضغط ورقتك')}</span></div>`:'';
+  const heldHTML=hasDrawn&&mine?`<div class="held${!pub?' swipe':''}" data-zone="drawn" data-face="${s.drawn}" data-label="${pub?'ورقة الأرض':'الورقة اللي سحبتها'}">${faceHTML(s.drawn,'')}<span class="hlbl">${pub?(fem?'أخذتي من الأرض · اختاري ورقة تبدّلينها':'أخذت من الأرض · اختر ورقة تبدّلها'):(info(T(s.drawn)).cmd&&!ui.keepMode?(fem?'سحبتي ورقة أمر · استخدميها أو احتفظي فيها':'سحبت ورقة أمر · استخدمها أو احتفظ فيها'):info(T(s.drawn)).cmd?(fem?'اختاري الورقة اللي تطلع بدالها':'اختر الورقة اللي تطلع بدالها'):(fem?'سحبتي · اسحبيها للأرض أو اضغطي ورقتك':'سحبت · اسحبها للأرض أو اضغط ورقتك'))}</span>${!pub&&info(T(s.drawn)).cmd&&canWrite?`<span class="held-acts">${ui.keepMode?`<button class="btn sm ghost" data-a="keepBack">رجوع</button>`:`<button class="btn sm primary" data-a="discard">${fem?'استخدميها':'استخدمها'}</button><button class="btn sm" data-a="keepMode">احتفظ فيها</button>`}</span>`:''}</div>`:'';
   const oppDrawn=p=>hasDrawn&&!mine&&cur.id===p.id?`<div class="opp-drawn" data-zone="drawn" ${pub?`data-face="${s.drawn}" data-label="ورقة الأرض"`:''}>${pub?faceHTML(s.drawn,''):backHTML('')}<span>${pub?(p.g==='f'?'أخذت من الأرض':'أخذ من الأرض'):(p.g==='f'?'سحبت':'سحب')}</span></div>`:'';
   const floorStack=()=>{const last=s.discard.slice(-3);if(!last.length)return '<div class="card empty-pile"></div>';
     return `<span class="floorstack">${last.map((id,k)=>{const r=((id*37)%19)-9,dx=((id*13)%7)-3;return `<span class="fl${k===last.length-1?' top':''}" style="transform:translate(${dx}px,${-k*2}px) rotate(${r}deg)">${faceHTML(id,'')}</span>`}).join('')}</span>`};
@@ -1083,9 +1190,7 @@ function renderGame(s){
       }
       if(mine&&s.phase==='drawn'&&ui.mode!=='throw'&&s.drawnFrom!=='discard'){
         const f=info(T(s.drawn));
-        if(f.cmd&&!ui.keepMode){b.push(`<button class="btn primary" data-a="discard">استخدم: ${CMD_NAME[f.cmd]}</button>`);b.push(`<button class="btn" data-a="keepMode">احتفظ فيها بدل ورقة</button>`)}
-        else if(f.cmd)b.push(`<button class="btn ghost" data-a="keepBack">رجوع</button>`);
-        else b.push(`<button class="btn primary" data-a="discard">ارمها</button>`);
+        if(!f.cmd)b.push(`<button class="btn primary" data-a="discard">ارمها</button>`);
       }
       if(mine&&s.phase==='action'&&ui.mode!=='throw'){
         const t=s.action.type;
@@ -1099,7 +1204,7 @@ function renderGame(s){
             if(ui.sel.length>=2)b.push(`<button class="btn" data-a="seeBetween">بدّل بينهم</button>`);
             b.push(`<button class="btn ghost" data-a="seeNo">لا، خلّها</button>`);
           }else b.push(`<button class="btn ghost" data-a="seeBack">رجوع</button>`);
-        }else b.push(`<button class="btn ghost" data-a="skip">تخطّي</button>`);
+        }else if(!actionPossible(s,me,t))b.push(`<button class="btn ghost" data-a="skip">ما تقدر تستخدمه · كمّل</button>`);
       }
       acts=b.join('');
     }
@@ -1107,12 +1212,13 @@ function renderGame(s){
 
   app.innerHTML=`
     <div class="top"><span class="ttl">سكرو</span><span class="meta">جولة ${s.round}/${s.rounds} · ${esc(s.code)} · <span title="اتجاه الدور">${s.dir===-1?'↻ يسار':'↺ يمين'}</span></span><span class="grow"></span>
-      ${soundBtn()}<button class="btn sm ghost" data-a="rules">القواعد</button><button class="btn sm ghost" data-a="exit">خروج</button></div>
+      ${bigBtn()}${soundBtn()}<button class="btn sm ghost" data-a="rules">القواعد</button><button class="btn sm ghost" data-a="exit">خروج</button></div>
     ${tbl?`<div class="table tbl"><div class="seat-top">${st.top.map(p=>oppHTML(p,'top')).join('')}</div><div class="seat-r">${st.r.map(p=>oppHTML(p,'side')).join('')}</div><div class="seat-l">${st.l.map(p=>oppHTML(p,'side')).join('')}</div>`:`<div class="opps">${st.top.map(p=>oppHTML(p,'')).join('')}</div>`}
     <div class="mid">
       ${s.screwBy&&s.status==='playing'?`<span class="banner">${esc(pname(s,s.screwBy))} ${said(s,s.screwBy)} سكرو! آخر دور</span>`:''}
       <div class="pile-row">
         <div class="pile deckpile"><button class="slot${deckCan?' can':''}" data-a="draw" data-zone="deck" ${deckCan?'':'disabled'} aria-label="اسحب من الكومة"><span class="stack deck">${backHTML('')}</span></button><span>${s.deck.length} ورقة</span></div>
+        ${shortLand()?heldHTML:''}
         <div class="pile floorpile"><button class="slot${floorCan?' can':''}" data-a="takeFloor" data-zone="discard" ${top!=null?`data-face="${top}" data-label="ورقة الأرض"`:''} aria-label="الأرض">${floorStack()}</button><span>الأرض</span></div>
       </div>
       <div class="status">${s.status==='playing'?`<span class="turnptr">${mine?'↓':st.r.some(p=>p.id===cur.id)?'→':st.l.some(p=>p.id===cur.id)?'←':'↑'}</span>`:''}${statusText(s)}</div>
@@ -1120,11 +1226,11 @@ function renderGame(s){
       <div class="log">${lastLog?esc(lastLog.m):''}</div>
     </div>
     ${tbl?'</div>':''}
-    ${heldHTML}
+    ${shortLand()?'':heldHTML}
     <div class="me ${mine?'turn':''}">
       <div class="head"><span>${meP?`<i class="pdot" style="--pc:${pcol(s,me)}"></i>`+esc(meP.name):''}</span>${meP?`<span class="chip">${totalScore(s,me)} نقطة</span>`:''}${mine?'<span class="chip gold">دورك!</span>':''}${s.screwBy===me?'<span class="chip red">قلت سكرو</span>':''}</div>
       <div class="hand">${myHand}</div>
-      ${meP&&!out&&s.status==='playing'&&s.screwBy!==me&&s.discard.length&&!myPicksBusy(s)?'<div class="hint">اضغط على ورقتك تحرقها لو نفس ورقة الأرض</div>':''}
+      ${meP&&!out&&s.status==='playing'&&s.screwBy!==me&&s.discard.length&&!myPicksBusy(s)?'<div class="hint">بدورك: اضغط على ورقتك تحرقها لو نفس ورقة الأرض</div>':''}
       ${out?`<button class="btn primary" data-a="rejoin">ارجع للعبة</button>`:''}
     </div>`;
 
@@ -1206,7 +1312,7 @@ function rulesHTML(){
   <li>أو خذ آخر ورقة من الأرض، وبدّلها بورقة من أوراقك. ورقة الأرض ما تشغّل أمرها.</li>
   <li>+20 والسكرو الأحمر ما تقدر تحتفظ فيهم لو سحبتهم، وما تقدر تاخذهم من الأرض.</li></ul>
   <h3>الرمي المطابق</h3>
-  <ul><li>أي وقت، لو عندك ورقة نفس ورقة الأرض، احرقها وتخلص منها.</li><li>لو حرقت في بداية دورك بدل السحب، تقدر تحرق كل الأوراق اللي عندك من نفس الرقم، وبعدها اضغط "خلص دوري".</li><li>لو حرقت غلط، ورقتك تبقى معك وتاخذ آخر ورقة من الأرض عقوبة.</li></ul>
+  <ul><li>بدورك وقبل ما تسحب، لو عندك ورقة نفس ورقة الأرض، احرقها وتخلص منها. ما في حرق بدور غيرك.</li><li>تقدر تحرق كل الأوراق اللي عندك من نفس الرقم، وبعدها اضغط "خلص دوري".</li><li>لو حرقت غلط، ورقتك تبقى معك وتاخذ آخر ورقة من الأرض عقوبة.</li></ul>
   <h3>أوراق الأوامر</h3>
   <div class="cardref">${ex('n7','7 و 8: شوف ورقة منك')}${ex('n9','9 و 10: شوف ورقة أي لاعب')}${ex('swap','خد وهات: بدّل ورقة منك مع لاعب بدون ما تشوف')}${ex('take','خد بس: أعطِ ورقة منك للاعب')}${ex('heel','كعب داير: ورقتين منك أو ورقة من كل لاعب')}${ex('basra','بصرة: احرق ورقة منك')}${ex('seeswap','شوف ورقة من كل لاعب، وبدّل مع ورقة منك أو بينهم')}${ex('free','على كيفك: اختر أي أمر')}</div>
   <h3>قيم الأوراق</h3>
@@ -1290,25 +1396,28 @@ function botStep(id){
   if(s.phase!=='action')return;
   const t=s.action.type;
   if(t==='free')return act('chooseCmd',{type:unknown.length?'peekSelf':(w.v>=6?'basra':'peekOther')});
-  if(t==='peekSelf'){if(!unknown.length)return act('skipAction');const i=unknown[0];m.mine[i]=hand[i];return act('resolve',{sel:[{p:id,s:i}]})}
+  const anyMine=slots.length?slots[0]:null,worst=w.slot>=0?w.slot:(unknown.length?unknown[0]:anyMine);
+  if(t==='peekSelf'){if(!unknown.length){if(anyMine==null)return act('skipAction');m.mine[anyMine]=hand[anyMine];return act('resolve',{sel:[{p:id,s:anyMine}]})}const i=unknown[0];m.mine[i]=hand[i];return act('resolve',{sel:[{p:id,s:i}]})}
   if(t==='peekOther'){
     const pool=[];opps.forEach(p=>slotsOf(p.id).forEach(i=>{if(m.opp[p.id+'|'+i]==null)pool.push({p:p.id,s:i})}));
+    if(!pool.length)opps.forEach(p=>slotsOf(p.id).forEach(i=>pool.push({p:p.id,s:i})));
     if(!pool.length)return act('skipAction');const o=rnd(pool);m.opp[o.p+'|'+o.s]=s.hands[o.p][o.s];return act('resolve',{sel:[o]});
   }
   if(t==='swap'){
-    if(w.slot<0||w.v<6||!free.length)return act('skipAction');
+    if(worst==null||!free.length)return act('skipAction');
+    if(w.slot<0)w={slot:worst,v:5};
     let o=null,ov=99;for(const k in m.opp){const [p,i]=k.split('|');if(s.screwBy===p)continue;const v=val(m.opp[k]);if(v<ov){ov=v;o={p,s:+i}}}
     if(!o||ov>=w.v){const p=rnd(free);o={p:p.id,s:rnd(slotsOf(p.id))};ov=null}
     const kn=m.opp[o.p+'|'+o.s],mineC=m.mine[w.slot];delete m.mine[w.slot];if(kn!=null)m.mine[w.slot]=kn;m.opp[o.p+'|'+o.s]=mineC;
     return act('resolve',{sel:[{p:id,s:w.slot},o]});
   }
-  if(t==='take'){if(w.slot<0||w.v<5||!free.length)return act('skipAction');const p=rnd(free);delete m.mine[w.slot];return act('resolve',{sel:[{p:id,s:w.slot}],to:p.id})}
+  if(t==='take'){if(worst==null||!free.length)return act('skipAction');const p=rnd(free);delete m.mine[worst];return act('resolve',{sel:[{p:id,s:worst}],to:p.id})}
   if(t==='heel'){
     if(unknown.length>=2){const [a,b]=unknown;m.mine[a]=hand[a];m.mine[b]=hand[b];return act('resolve',{sel:[{p:id,s:a},{p:id,s:b}]})}
     if(!opps.length)return act('skipAction');
     const sel=opps.map(p=>{const i=rnd(slotsOf(p.id));m.opp[p.id+'|'+i]=s.hands[p.id][i];return{p:p.id,s:i}});return act('resolve',{sel});
   }
-  if(t==='basra'){const i=(w.slot>=0&&w.v>=4)?w.slot:unknown[0];if(i==null)return act('skipAction');delete m.mine[i];return act('resolve',{sel:[{p:id,s:i}]})}
+  if(t==='basra'){const i=worst;if(i==null)return act('skipAction');delete m.mine[i];return act('resolve',{sel:[{p:id,s:i}]})}
   if(t==='seeswap'){
     if(!opps.length)return act('skipAction');
     const sel=opps.map(p=>({p:p.id,s:rnd(slotsOf(p.id))}));sel.forEach(c=>m.opp[c.p+'|'+c.s]=s.hands[c.p][c.s]);
@@ -1366,7 +1475,7 @@ function hideZoom(){zoomEl.hidden=true;clearTimeout(zoomT);const cb=zoomCb;zoomC
 function zoomFace(el){const id=+el.dataset.face;if(Number.isFinite(id))showZoom([id],el.dataset.label||'',0)}
 let lpT=null;
 document.addEventListener('pointerdown',e=>{
-  const f=e.target.closest('[data-face]');clearTimeout(lpT);if(!f)return;
+  const f=e.target.closest('[data-face]');clearTimeout(lpT);if(!f||e.target.closest('button'))return;
   lpT=setTimeout(()=>{ui.suppressClick=true;zoomFace(f);setTimeout(()=>ui.suppressClick=false,900)},450);
 },{passive:true});
 ['pointerup','pointercancel','scroll'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(lpT),{passive:true,capture:true}));
@@ -1376,6 +1485,7 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-face]'))e
 let drag=null;
 document.addEventListener('pointerdown',e=>{
   const z=e.target.closest('.held.swipe');
+  if(e.target.closest('button'))return;
   if(!z||!S||!isTurn(S,me)||S.phase!=='drawn'||S.drawnFrom==='discard'||ui.mode==='throw')return;
   const card=z.querySelector('.card');if(!card)return;
   const fl=app.querySelector('[data-zone="discard"]');
@@ -1416,9 +1526,11 @@ document.addEventListener('click',async e=>{
     case 'addBot':return commit('addBot');
     case 'removeBot':return commit('removeBot',{id:b.dataset.id});
     case 'join':return joinGame();
+    case 'homeStep':{const nm=document.getElementById('nm')?.value;if(nm!=null)lsSet('skrew.name',nm.trim().slice(0,14));ui.homeStep=b.dataset.step||null;ui.homeErr='';return renderHome()}
     case 'rules':return openSheet('rules',rulesHTML());
     case 'exit':return openSheet('exit',exitHTML(S));
     case 'close':return closeSheet();
+    case 'bigc':{const on=!document.body.classList.contains('bigc');document.body.classList.toggle('bigc',on);lsSet('skrew.big',on?'on':'off');return render()}
     case 'sound':SFX.on=!SFX.on;lsSet('skrew.sound',SFX.on?'on':'off');if(SFX.on)play('flip');return render();
     case 'copy':{const t=S?.code||'';try{await navigator.clipboard.writeText(t);toast('انسخ الرمز')}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('codeTxt'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('الرمز محدد، انسخه')}return}
     case 'leaveNow':{closeSheet();if(S&&!gone(S,me)&&S.status!=='over')await commit('quit');leaveLocal();return}
@@ -1436,7 +1548,7 @@ document.addEventListener('click',async e=>{
     case 'skip':return commit('skipAction');
     case 'throwMode':ui.mode=ui.mode==='throw'?null:'throw';ui.sel=[];return render();
     case 'confirm':return confirmAction();
-    case 'setG':{const nm=document.getElementById('nm')?.value;if(nm!=null)lsSet('skrew.name',nm.trim().slice(0,14));lsSet('skrew.g',b.dataset.g);return renderHome()}
+    case 'setG':{const nm=document.getElementById('nm')?.value,jc=document.getElementById('jc')?.value;if(nm!=null)lsSet('skrew.name',nm.trim().slice(0,14));lsSet('skrew.g',b.dataset.g);renderHome();if(jc){const j=document.getElementById('jc');if(j)j.value=jc}return}
     case 'color':return commit('setColor',{c:+b.dataset.c});
     case 'endBurn':return commit('endBurn');
     case 'choose':return commit('chooseCmd',{type:b.dataset.t});
@@ -1511,9 +1623,9 @@ function readName(){return (document.getElementById('nm')?.value||lsGet('skrew.n
 const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 async function createGame(nBots){
   if(ui.creating)return;
-  const name=readName();if(!name){renderHome('اكتب اسمك أول');return}
-  if(!myG()){lsSet('skrew.name',name);renderHome('اختر بنت أو ولد');return}
-  lsSet('skrew.name',name);ui.creating=true;
+  const name=readName();if(!name){ui.homeErr='اكتب اسمك أول';renderHome();return}
+  if(!myG()){lsSet('skrew.name',name);ui.homeErr='اختر بنت أو ولد';renderHome();return}
+  lsSet('skrew.name',name);ui.creating=true;ui.homeErr='';
   try{
     let c;for(let i=0;i<6;i++){c=Array.from({length:4},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');const sn=await get(ref(db,'games/'+c));if(!sn.exists())break}
     const s={code:c,hostId:me,status:'lobby',players:[{id:me,name,g:myG()||'m'}].concat(Array.from({length:nBots||0},(_,n)=>({id:'bot'+Date.now().toString(36)+n,name:BOT_NAMES[n],g:'m',bot:true}))),rounds:5,round:0,scores:{},left:{},log:[],logSeq:0,rev:1,created:Date.now()};
@@ -1523,8 +1635,9 @@ async function createGame(nBots){
 }
 async function joinGame(){
   const name=readName();const c=(document.getElementById('jc')?.value||'').trim().toUpperCase();
-  if(!name){renderHome('اكتب اسمك أول');return}
-  if(!myG()){lsSet('skrew.name',name);renderHome('اختر بنت أو ولد');return}
+  const keep=()=>{renderHome();const j=document.getElementById('jc');if(j)j.value=c};
+  if(!name){ui.homeErr='اكتب اسمك أول';keep();return}
+  if(!myG()){lsSet('skrew.name',name);ui.homeErr='اختر بنت أو ولد';keep();return}
   if(c.length!==4){ui.homeErr='الرمز 4 حروف';renderHome();return}
   lsSet('skrew.name',name);ui.homeErr='';
   try{
