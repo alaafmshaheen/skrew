@@ -168,6 +168,7 @@ input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-
 .me .head{display:flex;align-items:center;gap:8px;font-weight:800}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions .btn{flex:1 1 40%}
+.gopt.on{background:linear-gradient(var(--brass-2),var(--brass));color:var(--ink);box-shadow:0 0 0 3px var(--brass-2),0 3px 0 var(--brass-dk)}
 .mid-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:100%;max-width:440px}
 .mid-acts .btn{flex:1 1 auto;min-width:0;padding:9px 12px;font-size:14px;border-radius:10px}
 .tbl .mid-acts .btn{flex:1 1 45%;padding:8px 8px;font-size:13px}
@@ -1355,7 +1356,7 @@ function renderGame(s){
     ${tbl?'</div>':''}
     ${shortLand()?'':heldHTML}
     <div class="me ${mine?'turn':''}">
-      <div class="head"><span>${meP?`<i class="pdot" style="--pc:${pcol(s,me)}"></i>`+esc(meP.name):''}</span>${meP?`<span class="chip">${totalScore(s,me)} نقطة</span>`:''}${mine?'<span class="chip gold">دورك!</span>':''}${s.screwBy===me?'<span class="chip red">قلت سكرو</span>':''}${meP?`<span class="grow"></span><button class="btn sm ghost icon rbtn${ui.emo?' on':''}" data-a="emo" aria-label="إيموجي">😀</button>`:''}</div>
+      <div class="head"><span>${meP?`<i class="pdot" style="--pc:${pcol(s,me)}"></i>`+esc(meP.name):''}</span>${meP?`<span class="chip">${totalScore(s,me)} نقطة</span>`:''}${mine?'<span class="chip gold">دورك!</span>':''}${s.screwBy===me?`<span class="chip red">${meP&&meP.g==='f'?'قلتي':'قلت'} سكرو · ${s.thiefGuess?esc(whereTxt(s,s.thiefGuess).replace('مع '+pname(s,me),'معي')):''}</span>`:''}${meP?`<span class="grow"></span><button class="btn sm ghost icon rbtn${ui.emo?' on':''}" data-a="emo" aria-label="إيموجي">😀</button>`:''}</div>
       ${meP&&ui.emo?`<div class="emobar">${REACTS.map(x=>`<button data-a="react" data-e="${x}">${x}</button>`).join('')}</div>`:''}${reactHTML(s,me)}
       <div class="hand">${myHand}</div>
       ${meP&&!out&&s.status==='playing'&&s.screwBy!==me&&s.discard.length&&!myPicksBusy(s)?'<div class="hint">بدورك: اضغط على ورقتك تحرقها لو نفس ورقة الأرض</div>':''}
@@ -1414,10 +1415,14 @@ function openResult(s){
 }
 
 function guessHTML(s){
-  const opts=active(s).map(p=>`<button class="btn" data-a="guess" data-k="p" data-p="${esc(p.id)}">${p.id===me?'معي أنا':'مع '+esc(p.name)}</button>`).join('');
+  const g=ui.guessSel,fem=(s.players.find(p=>p.id===me)||{}).g==='f';
+  const on=(k,p)=>g&&g.k===k&&(k!=='p'||g.p===p)?' on':'';
+  const opts=active(s).map(p=>`<button class="btn gopt${on('p',p.id)}" data-a="guessPick" data-k="p" data-p="${esc(p.id)}">${p.id===me?'معي أنا':'مع '+esc(p.name)}</button>`).join('');
+  const lbl=g?(g.k==='p'?(g.p===me?'معي أنا':'مع '+esc(pname(s,g.p))):g.k==='deck'?'في الكومة':'في الأرض'):'';
   return `<h2>سكرو! وين الحرامي؟</h2>
-  <p>خمّن وين كرت الحرامي. لو خمّنت غلط تنضاف لك 10 نقاط.</p>
-  <div class="actions">${opts}<button class="btn" data-a="guess" data-k="deck">في الكومة</button><button class="btn" data-a="guess" data-k="floor">في الأرض</button></div>
+  <p>${fem?'اختاري وين كرت الحرامي، وبعدها اضغطي تأكيد. لو خمّنتي غلط تنضاف لك 10 نقاط.':'اختر وين كرت الحرامي، وبعدها اضغط تأكيد. لو خمّنت غلط تنضاف لك 10 نقاط.'}</p>
+  <div class="actions">${opts}<button class="btn gopt${on('deck')}" data-a="guessPick" data-k="deck">في الكومة</button><button class="btn gopt${on('floor')}" data-a="guessPick" data-k="floor">في الأرض</button></div>
+  <button class="btn primary" data-a="guessGo" ${g?'':'disabled'}>${g?`تأكيد: الحرامي ${lbl}`:(fem?'اختاري مكان الحرامي أول':'اختر مكان الحرامي أول')}</button>
   <button class="btn ghost" data-a="close">إلغاء</button>`;
 }
 function exitHTML(s){
@@ -1677,8 +1682,9 @@ document.addEventListener('click',async e=>{
     case 'ready':try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(err){}return commit('ready');
     case 'draw':return commit('draw');
     case 'takeFloor':return commit('takeFloor');
-    case 'screw':return openSheet('guess',guessHTML(S));
-    case 'guess':{closeSheet();const g=b.dataset.k==='p'?{k:'p',p:b.dataset.p}:{k:b.dataset.k};return commit('screw',{guess:g})}
+    case 'screw':ui.guessSel=null;return openSheet('guess',guessHTML(S));
+    case 'guessPick':ui.guessSel=b.dataset.k==='p'?{k:'p',p:b.dataset.p}:{k:b.dataset.k};return openSheet('guess',guessHTML(S));
+    case 'guessGo':{const g=ui.guessSel;if(!g)return;ui.guessSel=null;closeSheet();return commit('screw',{guess:g})}
     case 'discard':return commit('discardDrawn');
     case 'skip':return commit('skipAction');
     case 'throwMode':ui.mode=ui.mode==='throw'?null:'throw';ui.sel=[];return render();
