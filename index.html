@@ -138,6 +138,8 @@ input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-
 .opp{position:relative}
 .opp-drawn-anchor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);visibility:hidden;pointer-events:none}
 .opp-drawn-anchor .card{--w:34px}
+/* newer version available */
+.upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:45;display:flex;align-items:center;gap:10px;background:var(--red);color:var(--ivory);font-weight:800;font-size:14px;padding:6px 6px 6px 14px;border-radius:14px;box-shadow:0 10px 24px var(--shadow);white-space:nowrap}
 /* quick emoji reactions */
 .me{position:relative}
 .rbtn{font-size:18px;line-height:1;width:34px;height:30px;padding:0}
@@ -426,6 +428,7 @@ body.fit3 .me .hint,body.fit4 .me .hint,body.fit3 .log,body.fit4 .log{display:no
 </div>
 <div id="sheet" class="sheet" hidden><div class="box" id="sheetBox"></div></div>
 <div id="toast" class="toast" hidden></div>
+<div id="upd" class="upd" hidden><span>في نسخة أحدث من اللعبة</span><button class="btn sm primary" data-a="reload">حدّث الآن</button></div>
 <div id="zoom" class="zoom" hidden></div>
 
 <script type="module">
@@ -878,7 +881,7 @@ async function netCommit(name,args,actor){
       const s=JSON.parse(cur.s);delete s._local;
       res=ACT[name](s,actor,args||{});
       if(res.err!==undefined){errMsg=res.err;return}
-      errMsg=null;s.rev=(cur.rev||0)+1;s.updated=Date.now();
+      errMsg=null;s.rev=(cur.rev||0)+1;s.updated=Date.now();s.ver=Math.max(s.ver||0,APP_VER);
       return {s:JSON.stringify(s),rev:s.rev};
     },{applyLocally:false});
     if(!r.committed){if(errMsg)toast(errMsg);await resync();return null}
@@ -905,7 +908,10 @@ function watch(c){
 }
 function leaveLocal(){ui.homeStep=null;unsub?.();unsub=null;S=null;gameRef=null;code=null;lsSet('skrew.code',null);zoomCb=null;hideZoom();closeSheet();renderHome()}
 
+const APP_VER=33;
+function checkVer(){const u=document.getElementById('upd');if(u)u.hidden=!(S&&(S.ver||0)>APP_VER)}
 function onState(prev){
+  checkVer();
   const s=S;
   const fresh=(s.log||[]).filter(l=>l.id>ui.lastLog);
   if(fresh.length){ui.lastLog=fresh[fresh.length-1].id;const o=fresh.filter(l=>l.by!==me);if(o.length)toast(o[o.length-1].m)}
@@ -1671,6 +1677,7 @@ document.addEventListener('click',async e=>{
     case 'bigc':{const on=!document.body.classList.contains('bigc');document.body.classList.toggle('bigc',on);lsSet('skrew.big',on?'on':'off');return render()}
     case 'emo':ui.emo=!ui.emo;return render();
     case 'react':ui.emo=false;commit('react',{e:b.dataset.e});return render();
+    case 'reload':location.replace(location.pathname+'?v='+Date.now());return;
     case 'sound':SFX.on=!SFX.on;lsSet('skrew.sound',SFX.on?'on':'off');if(SFX.on)play('flip');return render();
     case 'copy':{const t=S?.code||'';try{await navigator.clipboard.writeText(t);toast('انسخ الرمز')}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('codeTxt'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('الرمز محدد، انسخه')}return}
     case 'leaveNow':{closeSheet();if(S&&!gone(S,me)&&S.status!=='over')await commit('quit');leaveLocal();return}
@@ -1769,7 +1776,7 @@ async function createGame(nBots){
   lsSet('skrew.name',name);ui.creating=true;ui.homeErr='';
   try{
     let c;for(let i=0;i<6;i++){c=Array.from({length:4},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');const sn=await get(ref(db,'games/'+c));if(!sn.exists())break}
-    const s={code:c,hostId:me,status:'lobby',players:[{id:me,name,g:myG()||'m'}].concat(Array.from({length:nBots||0},(_,n)=>({id:'bot'+Date.now().toString(36)+n,name:BOT_NAMES[n],g:'m',bot:true}))),rounds:5,round:0,scores:{},left:{},log:[],logSeq:0,rev:1,created:Date.now()};
+    const s={code:c,hostId:me,status:'lobby',players:[{id:me,name,g:myG()||'m'}].concat(Array.from({length:nBots||0},(_,n)=>({id:'bot'+Date.now().toString(36)+n,name:BOT_NAMES[n],g:'m',bot:true}))),rounds:5,round:0,scores:{},left:{},log:[],logSeq:0,rev:1,ver:APP_VER,created:Date.now()};
     await set(ref(db,'games/'+c),{s:JSON.stringify(s),rev:1});watch(c);
   }catch(e){renderHome(String(e?.code||e?.message||'').toUpperCase().includes('PERMISSION')?'قاعدة البيانات رافضة الكتابة. تأكد من قواعد Firebase.':'ما قدرنا ننشئ اللعبة، تأكد من الإنترنت وجرّب مرة ثانية')}
   finally{ui.creating=false}
