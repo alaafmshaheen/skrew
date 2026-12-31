@@ -423,6 +423,7 @@ body.fit3 .me .hint,body.fit4 .me .hint,body.fit3 .log,body.fit4 .log{display:no
   .resv .foot .btn{padding:8px}
 }
 .resv .foot .note{flex-basis:100%;text-align:center}
+.resv .foot .again{flex-basis:100%;margin:0;text-align:center;font-family:var(--font-display);font-size:22px;color:var(--brass-2);line-height:1.2}
 </style>
 </head>
 <body>
@@ -590,6 +591,7 @@ function actionPossible(s,me,t){
   }
   return false;
 }
+const isPlayer=(s,id)=>s.players.some(p=>p.id===id&&!p.bot);
 const isTurn=(s,me)=>s.status==='playing'&&s.players[s.turn]?.id===me;
 const has=(s,p,i)=>!!s.hands[p]&&s.hands[p][i]!=null;
 const E=m=>({err:m});
@@ -618,8 +620,8 @@ const ACT={
     return{};
   },
   endGame(s,me){
-    if(s.hostId!==me)return E('صاحب اللعبة بس ينهيها');
-    s.status='over';s.result=null;s.drawn=null;s.action=null;addLog(s,'صاحب اللعبة أنهى اللعبة',me);return{};
+    if(!isPlayer(s,me))return E('');
+    s.status='over';s.result=null;s.drawn=null;s.action=null;addLog(s,`${pname(s,me)} ${s.players.find(p=>p.id===me)?.g==='f'?'أنهت':'أنهى'} اللعبة`,me);return{};
   },
   addBot(s,me){
     if(s.hostId!==me||s.status!=='lobby')return E('');
@@ -640,7 +642,7 @@ const ACT={
   },
   rounds(s,me,{n}){if(s.hostId!==me||s.status!=='lobby')return E('');s.rounds=n;return{}},
   start(s,me){
-    if(s.hostId!==me||s.status!=='lobby')return E('صاحب اللعبة بس يبدأ');
+    if(!isPlayer(s,me)||s.status!=='lobby')return E('');
     if(s.players.length<2)return E('تحتاجون لاعبين على الأقل');
     s.left={};s.round=1;s.scores={};s.players.forEach(p=>s.scores[p.id]=[]);s.log=[];newRound(s);return{};
   },
@@ -797,14 +799,21 @@ const ACT={
     const cur=s.players[s.turn].id;if(s.drawn!=null)s.discard.push(s.drawn);
     addLog(s,`صاحب اللعبة تخطّى دور ${pname(s,cur)}`,me);endTurn(s);return{};
   },
-  nextRound(s,me){if(s.hostId!==me||s.status!=='reveal')return E('');s.round++;newRound(s);return{}},
+  nextRound(s,me){if(!isPlayer(s,me)||s.status!=='reveal')return E('');s.round++;newRound(s);return{}},
   react(s,me,{e}){
     if(!s.players.some(p=>p.id===me)||!REACTS.includes(e))return E('');
     s.reacts=(s.reacts||[]).slice(-7);s.reactSeq=(s.reactSeq||0)+1;
     s.reacts.push({id:s.reactSeq,by:me,e});return{};
   },
+  again(s,me){
+    if(!isPlayer(s,me)||s.status!=='over')return E('');
+    s.players=s.players.filter(p=>!gone(s,p.id));s.left={};
+    if(s.players.length<2){s.status='lobby';s.round=0;s.result=null;s.scores={};return{}}
+    s.round=1;s.scores={};s.players.forEach(p=>s.scores[p.id]=[]);s.log=[];s.result=null;newRound(s);
+    addLog(s,`${pname(s,me)} بدأ لعبة جديدة`,me);return{};
+  },
   toLobby(s,me){
-    if(s.hostId!==me||s.status!=='over')return E('');
+    if(!isPlayer(s,me)||s.status!=='over')return E('');
     s.players=s.players.filter(p=>!gone(s,p.id));s.left={};
     s.status='lobby';s.round=0;s.result=null;s.scores={};return{};
   }
@@ -923,7 +932,7 @@ function watch(c){
 }
 function leaveLocal(){ui.homeStep=null;unsub?.();unsub=null;S=null;gameRef=null;code=null;lsSet('skrew.code',null);zoomCb=null;hideZoom();closeSheet();renderHome()}
 
-const APP_VER=38;
+const APP_VER=39;
 /* keep the page from zooming: block pinch and double-tap zoom on phones */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
@@ -1251,7 +1260,7 @@ function renderLobby(s){
       <div class="seg"><button class="btn sm ${s.dir!==-1?'on':''}" data-a="dir" data-d="1" ${host?'':'disabled'}>لليمين ↺</button><button class="btn sm ${s.dir===-1?'on':''}" data-a="dir" data-d="-1" ${host?'':'disabled'}>لليسار ↻</button></div></div>
       <div><label>عدد الجولات</label>
       <div class="seg">${[3,5,7].map(n=>`<button class="btn sm ${s.rounds===n?'on':''}" data-a="rounds" data-n="${n}" ${host?'':'disabled'}>${n}</button>`).join('')}</div></div></div>
-      ${host?`<button class="btn primary" data-a="start" ${s.players.length<2?'disabled':''}>ابدأ اللعب</button>${s.players.length<2?'<p class="note">بانتظار لاعب ثاني على الأقل…</p>':''}`:'<p class="note">بانتظار صاحب اللعبة يبدأ…</p>'}
+      ${isPlayer(s,me)?`<button class="btn primary" data-a="start" ${s.players.length<2?'disabled':''}>ابدأ اللعب</button>${s.players.length<2?'<p class="note">بانتظار لاعب ثاني على الأقل…</p>':''}`:''}
     </div>
   </div>`;
 }
@@ -1433,8 +1442,8 @@ function openResult(s){
     ?`<div class="win"><span class="wt">🏆 ${winners.length>1?'الفائزين':winners[0]?.g==='f'?'الفائزة':'الفائز'}</span><b>${wn}</b><small>${best} نقطة · انتهت اللعبة</small></div>`
     :`<div class="win"><span class="wt">الجولة ${s.round} من ${s.rounds} · أقل مجموع</span><b>${rwp?esc(rwp.name):''}</b><small>${rwp?`${rwp.g==='f'?'تبدأ':'يبدأ'} الجولة الجاية`:''}</small></div>`;
   let foot='';
-  if(over)foot=(s.hostId===me?`<button class="btn primary" data-a="toLobby">لعبة جديدة</button>`:`<p class="note">بانتظار صاحب اللعبة…</p>`)+`<button class="btn ghost" data-a="leaveNow">خروج</button>`;
-  else foot=s.hostId===me?`<button class="btn primary" data-a="nextRound">الجولة ${s.round+1}</button><button class="btn" data-a="endGame">إنهاء اللعبة</button>`:`<p class="note">بانتظار صاحب اللعبة…</p><button class="btn ghost" data-a="exit">خروج</button>`;
+  if(over)foot=(isPlayer(s,me)?`<p class="again">نلعب مرة ثانية؟</p><button class="btn primary" data-a="again">إيه، يلا!</button><button class="btn" data-a="toLobby">غيّر الإعدادات</button>`:``)+`<button class="btn ghost" data-a="leaveNow">خروج</button>`;
+  else foot=isPlayer(s,me)?`<button class="btn primary" data-a="nextRound">الجولة ${s.round+1}</button><button class="btn" data-a="endGame">إنهاء اللعبة</button>`:`<p class="note">بانتظار صاحب اللعبة…</p><button class="btn ghost" data-a="exit">خروج</button>`;
   const th=r&&r.thief?`<p class="thl">الحرامي كان ${esc(whereTxt(s,r.thief.where))} · ${esc(pname(s,r.caller))} ${r.caller&&s.players.find(p=>p.id===r.caller)?.g==='f'?'خمّنت':'خمّن'} ${esc(whereTxt(s,r.thief.guess))} ${r.thief.caught?'✓ صح':`✗ غلط، +10${r.thief.voided?` والحرامي ما انحسب على ${esc(pname(s,r.thief.where.p))}`:''}`}</p>`:'';
   openSheet('result',`<div class="resv">${head}${board}${rows?`<h3>أوراق آخر جولة</h3>${th}<div class="res${s.players.length>3?' two':''}">${rows}</div>`:''}<div class="foot">${foot}</div></div>`);
 }
@@ -1730,6 +1739,7 @@ document.addEventListener('click',async e=>{
     case 'skipTurn':closeSheet();return commit('skipTurn');
     case 'nextRound':closeSheet();return commit('nextRound');
     case 'toLobby':closeSheet();return commit('toLobby');
+    case 'again':closeSheet();return commit('again');
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='jc')joinGame();if(e.key==='Enter'&&e.target.id==='nm')createGame()});
