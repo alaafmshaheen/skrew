@@ -557,7 +557,12 @@ function finishRound(s){
   s.status=s.round>=s.rounds?'over':'reveal';s.drawn=null;s.drawnFrom=null;s.action=null;
   fx(s,null,'win');addLog(s,`انتهت الجولة ${s.round}`);
 }
+function trimHands(s){
+  for(const p of s.players){const h=s.hands[p.id];if(!h)continue;
+    while(h.length>RULES.handSize){const j=h.indexOf(null);if(j<0)break;const last=h.pop();if(j<h.length)h[j]=last}}
+}
 function endTurn(s){
+  trimHands(s);
   s.drawn=null;s.drawnFrom=null;s.phase='draw';s.action=null;s.turnsTaken++;
   const n=s.players.length;
   for(let k=1;k<=n;k++){
@@ -659,7 +664,6 @@ const ACT={
   },
   keep(s,me,{slot}){
     if(!isTurn(s,me)||s.phase!=='drawn')return E('مو دورك');
-    if(s.drawnFrom!=='discard'&&info(T(s.drawn)).must)return E('هذي الورقة لازم تنرمي');
     if(!has(s,me,slot))return E('اختر ورقة موجودة');
     const old=s.hands[me][slot],nw=s.drawn;s.hands[me][slot]=nw;s.discard.push(old);
     addLog(s,`${pname(s,me)} بدّل ورقته رقم ${slot+1} ورمى ${cardName(old)}`,me);
@@ -1125,7 +1129,7 @@ function canPick(s,pid,i){
   if(s.phase==='drawn'){
     const f=info(T(s.drawn));
     if(s.drawnFrom==='discard'||ui.keepMode)return pid===me;
-    if(f.must)return false;
+    if(f.must)return ui.keepMode&&pid===me;
     if(!f.cmd)return pid===me;
     const lk=false;
     switch(f.cmd){case 'peekSelf':case 'basra':case 'take':return pid===me;case 'peekOther':return pid!==me;case 'seeswap':return pid!==me;case 'swap':case 'heel':return pid===me||!lk;}
@@ -1254,7 +1258,7 @@ function statusText(s){
     if(s.phase==='drawn'){
       if(s.drawnFrom==='discard')return 'اختر ورقة من أوراقك تبدّلها بورقة الأرض';
       const df=info(T(s.drawn));
-      if(df.must)return 'هذي الورقة لازم ترميها';
+      if(df.must)return ui.keepMode?'اختر الورقة اللي تطلع بدالها':`سحبت ${df.v===25?'السكرو الأحمر':'<bdi dir="ltr">+20</bdi>'}<span class="sub">ارمها أو احتفظ فيها</span>`;
       if(df.cmd&&!ui.keepMode)return `سحبت ${CMD_NAME[df.cmd]}<span class="sub">${df.cmd==='free'?'اضغط استخدم واختر الأمر':'اضغط على الورقة'}، أو احتفظ فيها</span>`;
       if(df.cmd)return 'اختر الورقة اللي تطلع بدالها';
       return 'بدّلها بورقة من أوراقك، أو ارمها';
@@ -1294,7 +1298,7 @@ function renderGame(s){
   const top=floorTop(s);
   const lastLog=(s.log||[]).slice(-1)[0];
   const hasDrawn=s.status==='playing'&&s.drawn!=null,pub=s.drawnFrom==='discard',fem=(meP&&meP.g==='f');
-  const heldHTML=hasDrawn&&mine?`<div class="held${!pub?' swipe':''}" data-zone="drawn" data-face="${s.drawn}" data-label="${pub?'ورقة الأرض':'الورقة اللي سحبتها'}">${faceHTML(s.drawn,'')}<span class="hlbl">${pub?(fem?'أخذتي من الأرض · اختاري ورقة تبدّلينها':'أخذت من الأرض · اختر ورقة تبدّلها'):(info(T(s.drawn)).cmd&&!ui.keepMode?(fem?'سحبتي ورقة أمر · استخدميها أو احتفظي فيها':'سحبت ورقة أمر · استخدمها أو احتفظ فيها'):info(T(s.drawn)).cmd?(fem?'اختاري الورقة اللي تطلع بدالها':'اختر الورقة اللي تطلع بدالها'):info(T(s.drawn)).must?(fem?'هذي الورقة لازم ترميها':'هذي الورقة لازم ترميها'):(fem?'سحبتي · ارميها أو اضغطي ورقتك تبدّليها':'سحبت · ارمها أو اضغط ورقتك تبدّلها'))}</span>${!pub&&info(T(s.drawn)).cmd&&canWrite?`<span class="held-acts">${ui.keepMode?`<button class="btn sm ghost" data-a="keepBack">رجوع</button>`:`<button class="btn sm primary" data-a="discard">${fem?'استخدميها':'استخدمها'}</button><button class="btn sm" data-a="keepMode">احتفظ فيها</button>`}</span>`:!pub&&canWrite&&ui.mode!=='throw'?`<span class="held-acts"><button class="btn sm primary" data-a="discard">${fem?'ارميها':'ارمها'}</button></span>`:''}</div>`:'';
+  const heldHTML=hasDrawn&&mine?`<div class="held${!pub?' swipe':''}" data-zone="drawn" data-face="${s.drawn}" data-label="${pub?'ورقة الأرض':'الورقة اللي سحبتها'}">${faceHTML(s.drawn,'')}<span class="hlbl">${pub?(fem?'أخذتي من الأرض · اختاري ورقة تبدّلينها':'أخذت من الأرض · اختر ورقة تبدّلها'):(info(T(s.drawn)).cmd&&!ui.keepMode?(fem?'سحبتي ورقة أمر · استخدميها أو احتفظي فيها':'سحبت ورقة أمر · استخدمها أو احتفظ فيها'):info(T(s.drawn)).cmd?(fem?'اختاري الورقة اللي تطلع بدالها':'اختر الورقة اللي تطلع بدالها'):info(T(s.drawn)).must?(ui.keepMode?(fem?'اختاري الورقة اللي تطلع بدالها':'اختر الورقة اللي تطلع بدالها'):(fem?'ارميها أو احتفظي فيها':'ارمها أو احتفظ فيها')):(fem?'سحبتي · ارميها أو اضغطي ورقتك تبدّليها':'سحبت · ارمها أو اضغط ورقتك تبدّلها'))}</span>${!pub&&info(T(s.drawn)).cmd&&canWrite?`<span class="held-acts">${ui.keepMode?`<button class="btn sm ghost" data-a="keepBack">رجوع</button>`:`<button class="btn sm primary" data-a="discard">${fem?'استخدميها':'استخدمها'}</button><button class="btn sm" data-a="keepMode">احتفظ فيها</button>`}</span>`:!pub&&canWrite&&ui.mode!=='throw'?`<span class="held-acts">${info(T(s.drawn)).must&&ui.keepMode?`<button class="btn sm ghost" data-a="keepBack">رجوع</button>`:`<button class="btn sm primary" data-a="discard">${fem?'ارميها':'ارمها'}</button>${info(T(s.drawn)).must?`<button class="btn sm" data-a="keepMode">احتفظ فيها</button>`:''}`}</span>`:''}</div>`:'';
   const oppDrawn=p=>hasDrawn&&!mine&&cur.id===p.id?`<span class="opp-drawn-anchor" data-zone="drawn" aria-hidden="true">${backHTML('')}</span>`:'';
   const floorStack=()=>{const last=s.discard.slice(-3);if(!last.length)return '<div class="card empty-pile"></div>';
     return `<span class="floorstack">${last.map((id,k)=>{const r=((id*37)%19)-9,dx=((id*13)%7)-3;return `<span class="fl${k===last.length-1?' top':''}" style="transform:translate(${dx}px,${-k*2}px) rotate(${r}deg)">${faceHTML(id,'')}</span>`}).join('')}</span>`};
