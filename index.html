@@ -319,6 +319,78 @@ body.bigc{--km:1.25;--kp:1.15;--ko:1.15}
   .pile-row .held{max-width:none}
 }
 @media (orientation:portrait) and (max-height:740px){.held .card{--w:clamp(60px,calc(20*var(--U)*var(--kp)),150px)}}
+
+/* lobby on one screen */
+.home.lobby{justify-content:flex-start;gap:10px;max-width:640px}
+.lobby .panel{padding:12px;gap:8px}
+.lobby .lrow{display:flex;align-items:flex-end;gap:10px;justify-content:space-between}
+.lobby .lrow>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.lobby .code-big{font-size:32px;padding:2px 8px}
+.lobby .lcode .note{margin:0}
+.pgrid{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
+.pgrid li{padding:7px 8px;gap:6px;font-size:14px;min-width:0}
+.pgrid .pn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pgrid .chip{font-size:10.5px;padding:1px 6px}
+.pgrid .x{padding:2px 7px;font-size:12px;min-height:0}
+.lobby .swatches{gap:8px}.lobby .sw{width:32px;height:32px}
+.lobby .lrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lobby .lrow2>div{display:flex;flex-direction:column;gap:4px}
+.lobby .seg .btn{padding:7px 4px}
+.lobby .lset>.btn{padding:10px}
+/* results on one screen: winner, points, last round's cards */
+.sheet .box:has(.resv){max-height:100%;height:auto;border-radius:20px 20px 0 0;overflow:hidden}
+.resv{display:flex;flex-direction:column;gap:8px;min-height:0;max-height:calc(100dvh - 40px)}
+.win{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"t b" "s b";align-items:center;column-gap:12px;text-align:start;background:linear-gradient(180deg,color-mix(in srgb,var(--brass),transparent 75%),transparent);border:1px solid var(--brass-dk);border-radius:16px;padding:10px}
+.win .wt{grid-area:t;font-weight:800;color:var(--brass-2);font-size:13px;white-space:nowrap}
+.win b{grid-area:b;font-family:var(--font-display);font-weight:400;font-size:34px;line-height:1.05;color:var(--brass);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.win small{grid-area:s;color:var(--muted);font-weight:700;font-size:12px;white-space:nowrap}
+.resv .board td,.resv .board th{padding:3px 6px}
+.resv .board{flex:0 0 auto}
+.resv .board th,.resv .board td{padding:5px 6px;font-size:14px}
+.resv .board tr.lead td{color:var(--brass-2);font-weight:800}
+.resv h3{margin:0;font-size:13px}
+.thl{font-size:12px;color:var(--muted);margin:-6px 0 0;line-height:1.35}
+.resv .res{gap:5px;overflow:auto;min-height:0;flex:0 1 auto}
+.rr{display:flex;align-items:center;gap:8px;background:var(--table);border-radius:10px;padding:3px 8px}
+.rr.best{box-shadow:inset 0 0 0 1px var(--brass-dk)}
+.rr .rn{flex:0 0 auto;max-width:42%;font-weight:800;font-size:14px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.rr .rn .chip{font-size:10.5px;padding:1px 6px}
+.rr .rh{flex:1;display:flex;gap:3px;justify-content:flex-start;flex-wrap:wrap;min-width:0}
+.rr .pts{font-size:20px;flex:0 0 auto}
+.c-rs{--w:26px}.c-rs .kgr{display:none}
+.resv .foot{display:flex;gap:8px;flex-wrap:wrap}
+.resv .foot .btn{flex:1 1 40%;padding:10px 8px}
+.sheet .box:has(.resv){padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+/* seats: name on top, score and tags on one line, so 6 players fit */
+.opp.side .who,.opp.top .who{flex-direction:row!important;flex-wrap:wrap;justify-content:center;gap:2px 4px}
+.opp.side .who .nm,.opp.top .who .nm{flex-basis:100%;text-align:center}
+.opp.side .chip,.opp.top .chip{font-size:10px;padding:0 6px}
+/* 2 or 3 players on top: their 4 cards sit in one row, sized to fit */
+.seat-top .opp.top .hand{flex-wrap:nowrap;gap:3px}
+.seat-top .c-xs,.seat-top .opp.top .slot.empty{--w:max(20px,min(clamp(28px,calc(9*var(--U)*var(--ko)),82px),calc((100vw - 48px) / var(--tc) / 4 - 9px)))}
+.seat-top .opp.top .slot .n{font-size:9px}
+/* results: two columns of last-round cards when there are many players */
+.res.two{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.res.two .rr{flex-wrap:wrap;row-gap:2px;padding:4px 6px}
+.res.two .rr .rn{flex:1;max-width:none;font-size:13px}
+.res.two .rr .pts{font-size:16px}
+.res.two .rr .rh{flex-basis:100%;order:3}
+.res.two .c-rs{--w:22px}
+/* short phones: tighter lobby */
+@media (max-height:620px){
+  .lobby .code-big{font-size:26px}
+  .lobby .lcode .note{display:none}
+  .lobby .sw{width:28px;height:28px}
+  .lobby .panel{padding:10px;gap:6px}
+  .pgrid li{padding:5px 7px}
+  .lobby .lset>.btn{padding:9px}
+  .win b{font-size:28px}
+  .win{padding:6px 10px}
+  .resv{gap:6px}
+  .resv .board td,.resv .board th{padding:1px 6px;font-size:13px}
+  .resv .foot .btn{padding:8px}
+}
+.resv .foot .note{flex-basis:100%;text-align:center}
 </style>
 </head>
 <body>
@@ -1093,24 +1165,22 @@ function blocked(msg){app.innerHTML=`<div class="center-msg"><div class="mark">�
 
 function renderLobby(s){
   const host=s.hostId===me;
-  app.innerHTML=`<div class="home">
+  app.innerHTML=`<div class="home lobby">
     <div class="top"><span class="ttl">سكرو</span><span class="grow"></span>${soundBtn()}<button class="btn sm ghost" data-a="rules">القواعد</button><button class="btn sm ghost" data-a="exit">خروج</button></div>
-    <div class="panel">
-      <label>رمز اللعبة</label>
-      <div class="code-big" id="codeTxt">${esc(s.code)}</div>
-      <button class="btn sm" data-a="copy">نسخ الرمز</button>
-      <p class="note">أرسل رابط اللعبة والرمز لأصحابك. كل واحد يدخل اسمه والرمز.</p>
+    <div class="panel lcode">
+      <div class="lrow"><div><label>رمز الغرفة</label><div class="code-big" id="codeTxt">${esc(s.code)}</div></div><button class="btn sm" data-a="copy">نسخ الرمز</button></div>
+      <p class="note">أرسل الرابط والرمز لصحابك.</p>
     </div>
-    <div class="panel">
+    <div class="panel lset">
       <label>اللاعبين (${s.players.length}/${RULES.maxPlayers})</label>
-      <ul class="plist">${s.players.map(p=>`<li><i class="pdot" style="--pc:${pcol(s,p.id)}"></i><span class="grow">${esc(p.name)}</span>${p.bot?'<span class="chip">كمبيوتر</span>':''}${p.id===s.hostId?'<span class="chip gold">صاحب اللعبة</span>':''}${p.id===me?'<span class="chip">أنت</span>':''}${p.bot&&host?`<button class="btn sm ghost" data-a="removeBot" data-id="${esc(p.id)}" aria-label="شيل ${esc(p.name)}">✕</button>`:''}</li>`).join('')}</ul>
+      <ul class="plist pgrid">${s.players.map(p=>`<li><i class="pdot" style="--pc:${pcol(s,p.id)}"></i><span class="grow pn">${esc(p.name)}</span>${p.bot?'<span class="chip">كمبيوتر</span>':''}${p.id===s.hostId?'<span class="chip gold">المضيف</span>':''}${p.id===me&&p.id!==s.hostId?'<span class="chip">أنت</span>':''}${p.bot&&host?`<button class="btn sm ghost x" data-a="removeBot" data-id="${esc(p.id)}" aria-label="شيل ${esc(p.name)}">✕</button>`:''}</li>`).join('')}</ul>
       ${host&&s.players.length<RULES.maxPlayers?'<button class="btn" data-a="addBot">+ أضف كمبيوتر</button>':''}
       ${s.players.some(p=>p.id===me)?`<label>لونك</label>
       <div class="swatches">${PCOL.map((col,k)=>{const mineC=colorIdx(s,me)===k,tk=!mineC&&s.players.some(q=>q.id!==me&&colorIdx(s,q.id)===k);return `<button class="sw${mineC?' on':''}" style="--pc:${col}" data-a="color" data-c="${k}" ${tk?'disabled':''} aria-label="${PCOL_NAME[k]}${tk?' (مأخوذ)':''}" title="${PCOL_NAME[k]}"></button>`}).join('')}</div>`:''}
-      <label>اتجاه الدور</label>
-      <div class="seg"><button class="btn sm ${s.dir!==-1?'on':''}" data-a="dir" data-d="1" ${host?'':'disabled'}>لليمين ↺</button><button class="btn sm ${s.dir===-1?'on':''}" data-a="dir" data-d="-1" ${host?'':'disabled'}>لليسار ↻</button></div>
-      <label>عدد الجولات</label>
-      <div class="seg">${[3,5,7].map(n=>`<button class="btn sm ${s.rounds===n?'on':''}" data-a="rounds" data-n="${n}" ${host?'':'disabled'}>${n}</button>`).join('')}</div>
+      <div class="lrow2"><div><label>اتجاه الدور</label>
+      <div class="seg"><button class="btn sm ${s.dir!==-1?'on':''}" data-a="dir" data-d="1" ${host?'':'disabled'}>لليمين ↺</button><button class="btn sm ${s.dir===-1?'on':''}" data-a="dir" data-d="-1" ${host?'':'disabled'}>لليسار ↻</button></div></div>
+      <div><label>عدد الجولات</label>
+      <div class="seg">${[3,5,7].map(n=>`<button class="btn sm ${s.rounds===n?'on':''}" data-a="rounds" data-n="${n}" ${host?'':'disabled'}>${n}</button>`).join('')}</div></div></div>
       ${host?`<button class="btn primary" data-a="start" ${s.players.length<2?'disabled':''}>ابدأ اللعب</button>${s.players.length<2?'<p class="note">بانتظار لاعب ثاني على الأقل…</p>':''}`:'<p class="note">بانتظار صاحب اللعبة يبدأ…</p>'}
     </div>
   </div>`;
@@ -1213,7 +1283,7 @@ function renderGame(s){
   app.innerHTML=`
     <div class="top"><span class="ttl">سكرو</span><span class="meta">جولة ${s.round}/${s.rounds} · ${esc(s.code)} · <span title="اتجاه الدور">${s.dir===-1?'↻ يسار':'↺ يمين'}</span></span><span class="grow"></span>
       ${bigBtn()}${soundBtn()}<button class="btn sm ghost" data-a="rules">القواعد</button><button class="btn sm ghost" data-a="exit">خروج</button></div>
-    ${tbl?`<div class="table tbl"><div class="seat-top">${st.top.map(p=>oppHTML(p,'top')).join('')}</div><div class="seat-r">${st.r.map(p=>oppHTML(p,'side')).join('')}</div><div class="seat-l">${st.l.map(p=>oppHTML(p,'side')).join('')}</div>`:`<div class="opps">${st.top.map(p=>oppHTML(p,'')).join('')}</div>`}
+    ${tbl?`<div class="table tbl"><div class="seat-top" style="--tc:${Math.max(1,st.top.length)}">${st.top.map(p=>oppHTML(p,'top')).join('')}</div><div class="seat-r">${st.r.map(p=>oppHTML(p,'side')).join('')}</div><div class="seat-l">${st.l.map(p=>oppHTML(p,'side')).join('')}</div>`:`<div class="opps">${st.top.map(p=>oppHTML(p,'')).join('')}</div>`}
     <div class="mid">
       ${s.screwBy&&s.status==='playing'?`<span class="banner">${esc(pname(s,s.screwBy))} ${said(s,s.screwBy)} سكرو! آخر دور</span>`:''}
       <div class="pile-row">
@@ -1260,24 +1330,29 @@ function openResult(s){
   let rows='';
   if(r){
     rows=[...s.players].sort((a,b)=>r.pts[a.id]-r.pts[b.id]).map(p=>{
-      return `<div class="r"><div class="line"><span class="grow">${esc(p.name)}</span>
-        ${p.id===r.caller?`<span class="chip red">${said(s,p.id)} سكرو</span>`:''}${p.id===r.caller&&r.thief&&r.thief.penalty!==false&&!r.thief.caught&&r.pts[p.id]!==r.totals[p.id]?'<span class="chip red">+10 الحرامي</span>':''}
-        ${r.totals[p.id]===r.min?'<span class="chip gold">أقل مجموع</span>':''}${r.thief&&r.thief.voided&&r.thief.where.p===p.id?'<span class="chip green">الحرامي ما انحسب</span>':''}
-        <span class="note">المجموع ${r.totals[p.id]}</span><span class="pts">+${r.pts[p.id]}</span></div>
-        <div class="hand">${s.hands[p.id].filter(c=>c!=null).map(c=>faceHTML(c,'c-sm')).join('')||'<span class="note">ما عنده أوراق</span>'}</div></div>`}).join('');
+      return `<div class="rr${r.totals[p.id]===r.min?' best':''}"><span class="rn"><i class="pdot" style="--pc:${pcol(s,p.id)}"></i>${esc(p.name)}
+        ${p.id===r.caller?`<span class="chip red">سكرو</span>`:''}${p.id===r.caller&&r.thief&&r.thief.penalty!==false&&!r.thief.caught&&r.pts[p.id]!==r.totals[p.id]?'<span class="chip red">+10</span>':''}${r.thief&&r.thief.voided&&r.thief.where.p===p.id?'<span class="chip green">الحرامي ما انحسب</span>':''}</span>
+        <span class="rh">${s.hands[p.id].filter(c=>c!=null).map(c=>faceHTML(c,'c-rs')).join('')||'<span class="note">ما عنده أوراق</span>'}</span>
+        <span class="pts">+${r.pts[p.id]}</span></div>`}).join('');
   }
   const rounds=Math.max(0,...s.players.map(p=>(s.scores[p.id]||[]).length));
-  const board=rounds?`<h3>النقاط</h3><div class="board"><table><thead><tr><th>اللاعب</th>${Array.from({length:rounds},(_,i)=>`<th>ج${i+1}</th>`).join('')}<th>المجموع</th></tr></thead>
-    <tbody>${s.players.map(p=>`<tr><td>${esc(p.name)}${gone(s,p.id)?' (طلع)':''}</td>${(s.scores[p.id]||[]).map(x=>`<td>${x}</td>`).join('')}<td><b>${totalScore(s,p.id)}</b></td></tr>`).join('')}</tbody></table></div>`:'';
+  const pool=active(s).length?active(s):s.players;
+  const best=Math.min(...pool.map(p=>totalScore(s,p.id)));
+  const order=[...s.players].sort((a,b)=>totalScore(s,a.id)-totalScore(s,b.id));
+  const board=rounds?`<div class="board"><table><thead><tr><th>اللاعب</th>${Array.from({length:rounds},(_,i)=>`<th>ج${i+1}</th>`).join('')}<th>المجموع</th></tr></thead>
+    <tbody>${order.map(p=>`<tr class="${totalScore(s,p.id)===best&&!gone(s,p.id)?'lead':''}"><td><i class="pdot" style="--pc:${pcol(s,p.id)}"></i>${esc(p.name)}${gone(s,p.id)?' (طلع)':''}</td>${(s.scores[p.id]||[]).map(x=>`<td>${x}</td>`).join('')}<td><b>${totalScore(s,p.id)}</b></td></tr>`).join('')}</tbody></table></div>`:'';
+  const winners=pool.filter(p=>totalScore(s,p.id)===best);
+  const wn=winners.map(p=>esc(p.name)).join(' و ');
+  const rw=r?s.players.filter(p=>r.totals[p.id]===r.min):[];
+  const rwp=rw.find(p=>p.id===r?.caller)||rw[0];
+  const head=over
+    ?`<div class="win"><span class="wt">🏆 ${winners.length>1?'الفائزين':winners[0]?.g==='f'?'الفائزة':'الفائز'}</span><b>${wn}</b><small>${best} نقطة · انتهت اللعبة</small></div>`
+    :`<div class="win"><span class="wt">الجولة ${s.round} من ${s.rounds} · أقل مجموع</span><b>${rwp?esc(rwp.name):''}</b><small>${rwp?`${rwp.g==='f'?'تبدأ':'يبدأ'} الجولة الجاية`:''}</small></div>`;
   let foot='';
-  if(over){
-    const pool=active(s).length?active(s):s.players;
-    const best=Math.min(...pool.map(p=>totalScore(s,p.id)));
-    const winners=pool.filter(p=>totalScore(s,p.id)===best).map(p=>esc(p.name)).join(' و ');
-    foot=`<p class="pts" style="font-size:30px;text-align:center">الفائز: ${winners}</p>`+(s.hostId===me?`<button class="btn primary" data-a="toLobby">لعبة جديدة بنفس الشلة</button>`:`<p class="note">بانتظار صاحب اللعبة…</p>`)+`<button class="btn ghost" data-a="leaveNow">خروج</button>`;
-  }else foot=s.hostId===me?`<button class="btn primary" data-a="nextRound">الجولة ${s.round+1}</button><button class="btn" data-a="endGame">إنهاء اللعبة واحسب الفائز</button>`:`<p class="note">بانتظار صاحب اللعبة يبدأ الجولة الجاية أو ينهي اللعبة…</p><button class="btn ghost" data-a="exit">خروج</button>`;
-  const th=r&&r.thief?`<p class="note" style="font-size:15px">الحرامي كان ${esc(whereTxt(s,r.thief.where))}. ${esc(pname(s,r.caller))} خمّن ${esc(whereTxt(s,r.thief.guess))} ${r.thief.caught?'✓ صح':`✗ غلط، +10${r.thief.voided?` والحرامي ما انحسب على ${esc(pname(s,r.thief.where.p))}`:''}`}</p>`:'';
-  openSheet('result',`<h2>${over?'انتهت اللعبة':'نتيجة الجولة '+s.round}</h2>${th}${rows?`<div class="res">${rows}</div>`:''}${board}${foot}`);
+  if(over)foot=(s.hostId===me?`<button class="btn primary" data-a="toLobby">لعبة جديدة</button>`:`<p class="note">بانتظار صاحب اللعبة…</p>`)+`<button class="btn ghost" data-a="leaveNow">خروج</button>`;
+  else foot=s.hostId===me?`<button class="btn primary" data-a="nextRound">الجولة ${s.round+1}</button><button class="btn" data-a="endGame">إنهاء اللعبة</button>`:`<p class="note">بانتظار صاحب اللعبة…</p><button class="btn ghost" data-a="exit">خروج</button>`;
+  const th=r&&r.thief?`<p class="thl">الحرامي كان ${esc(whereTxt(s,r.thief.where))} · ${esc(pname(s,r.caller))} ${r.caller&&s.players.find(p=>p.id===r.caller)?.g==='f'?'خمّنت':'خمّن'} ${esc(whereTxt(s,r.thief.guess))} ${r.thief.caught?'✓ صح':`✗ غلط، +10${r.thief.voided?` والحرامي ما انحسب على ${esc(pname(s,r.thief.where.p))}`:''}`}</p>`:'';
+  openSheet('result',`<div class="resv">${head}${board}${rows?`<h3>أوراق آخر جولة</h3>${th}<div class="res${s.players.length>3?' two':''}">${rows}</div>`:''}<div class="foot">${foot}</div></div>`);
 }
 
 function guessHTML(s){
