@@ -139,6 +139,8 @@ input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-
 .opp-drawn-anchor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);visibility:hidden;pointer-events:none}
 .opp-drawn-anchor .card{--w:34px}
 /* newer version available */
+.top .tblk{display:flex;flex-direction:column;min-width:0;line-height:1.05;gap:2px}
+.top .tblk .meta{font-size:11px}
 .upd{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:45;display:flex;align-items:center;gap:10px;background:var(--red);color:var(--ivory);font-weight:800;font-size:14px;padding:6px 6px 6px 14px;border-radius:14px;box-shadow:0 10px 24px var(--shadow);white-space:nowrap}
 /* quick emoji reactions */
 .me{position:relative}
@@ -676,8 +678,15 @@ const ACT={
     const c=s.drawn,f=info(T(c));s.discard.push(c);s.drawn=null;
     addLog(s,`${pname(s,me)} رمى ${cardName(c)}`,me);
     fx(s,me,'throw',[{from:L.drawn,to:L.floor,card:c,vis:'all'}]);
-    if(f.cmd){s.phase='action';s.action={type:f.cmd}}else endTurn(s);
+    if(f.cmd){s.phase='action';s.action={type:f.cmd,card:c}}else endTurn(s);
     return{};
+  },
+  undoUse(s,me){
+    if(!isTurn(s,me)||s.phase!=='action'||!s.action||s.action.card==null)return E('');
+    const c=s.action.card;if(s.discard[s.discard.length-1]!==c)return E('');
+    s.discard.pop();s.drawn=c;s.drawnFrom='deck';s.phase='drawn';s.action=null;
+    addLog(s,`${pname(s,me)} رجّع ${cardName(c)} ليده`,me);
+    fx(s,me,'draw',[{from:L.floor,to:L.drawn,card:c,vis:'all'}]);return{};
   },
   skipAction(s,me){
     if(!isTurn(s,me)||s.phase!=='action')return E('مو دورك');
@@ -855,7 +864,7 @@ function toast(m){if(!m)return;const t=document.getElementById('toast');t.textCo
 
 /* Moves apply on this phone first (instant), then sync to the shared table in order. */
 const REACTS=['😂','🔥','😱','😎','👏','😡','🤫','🥲'];
-const OPTIMISTIC=new Set(['react','draw','takeFloor','keep','discardDrawn','skipAction','resolve','throwCard','screw','ready','chooseCmd']);
+const OPTIMISTIC=new Set(['undoUse','react','draw','takeFloor','keep','discardDrawn','skipAction','resolve','throwCard','screw','ready','chooseCmd']);
 let chain=Promise.resolve();
 ui.pending=0;
 function commit(name,args,actor){
@@ -912,7 +921,7 @@ function watch(c){
 }
 function leaveLocal(){ui.homeStep=null;unsub?.();unsub=null;S=null;gameRef=null;code=null;lsSet('skrew.code',null);zoomCb=null;hideZoom();closeSheet();renderHome()}
 
-const APP_VER=33;
+const APP_VER=36;
 function checkVer(){const u=document.getElementById('upd');if(u)u.hidden=!(S&&(S.ver||0)>APP_VER)}
 function onState(prev){
   checkVer();
@@ -1131,8 +1140,6 @@ function canPick(s,pid,i){
     if(s.drawnFrom==='discard'||ui.keepMode)return pid===me;
     if(f.must)return ui.keepMode&&pid===me;
     if(!f.cmd)return pid===me;
-    const lk=false;
-    switch(f.cmd){case 'peekSelf':case 'basra':case 'take':return pid===me;case 'peekOther':return pid!==me;case 'seeswap':return pid!==me;case 'swap':case 'heel':return pid===me||!lk;}
     return false;
   }
   if(s.phase!=='action')return false;
@@ -1189,6 +1196,8 @@ const SPEAKER_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const SPEAKER_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 const BIG_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg>',BIG_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg>';
 document.body.classList.toggle('bigc',lsGet('skrew.big')==='on');
+const RELOAD_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>';
+const reloadBtn=()=>`<button class="btn sm ghost icon" data-a="reload" aria-label="تحديث الصفحة" title="تحديث">${RELOAD_ICON}</button>`;
 const bigBtn=()=>{const on=document.body.classList.contains('bigc');return `<button class="btn sm ghost icon" data-a="bigc" aria-label="${on?'صغّر الأوراق':'كبّر الأوراق'}" title="${on?'صغّر الأوراق':'كبّر الأوراق'}">${on?BIG_ON:BIG_OFF}</button>`};
 const soundBtn=()=>`<button class="btn sm ghost icon" data-a="sound" aria-label="${SFX.on?'كتم الصوت':'تشغيل الصوت'}">${SFX.on?SPEAKER_ON:SPEAKER_OFF}</button>`;
 
@@ -1222,7 +1231,7 @@ function blocked(msg){app.innerHTML=`<div class="center-msg"><div class="mark">�
 function renderLobby(s){
   const host=s.hostId===me;
   app.innerHTML=`<div class="home lobby">
-    <div class="top"><span class="ttl">سكرو</span><span class="grow"></span>${soundBtn()}<button class="btn sm ghost" data-a="rules">القواعد</button><button class="btn sm ghost" data-a="exit">خروج</button></div>
+    <div class="top"><span class="ttl">سكرو</span><span class="grow"></span>${reloadBtn()}${soundBtn()}<button class="btn sm ghost" data-a="rules">القواعد</button><button class="btn sm ghost" data-a="exit">خروج</button></div>
     <div class="panel lcode">
       <div class="lrow"><div><label>رمز الغرفة</label><div class="code-big" id="codeTxt">${esc(s.code)}</div></div><button class="btn sm" data-a="copy">نسخ الرمز</button></div>
       <p class="note">أرسل الرابط والرمز لصحابك.</p>
@@ -1259,7 +1268,7 @@ function statusText(s){
       if(s.drawnFrom==='discard')return 'اختر ورقة من أوراقك تبدّلها بورقة الأرض';
       const df=info(T(s.drawn));
       if(df.must)return ui.keepMode?'اختر الورقة اللي تطلع بدالها':`سحبت ${df.v===25?'السكرو الأحمر':'<bdi dir="ltr">+20</bdi>'}<span class="sub">ارمها أو احتفظ فيها</span>`;
-      if(df.cmd&&!ui.keepMode)return `سحبت ${CMD_NAME[df.cmd]}<span class="sub">${df.cmd==='free'?'اضغط استخدم واختر الأمر':'اضغط على الورقة'}، أو احتفظ فيها</span>`;
+      if(df.cmd&&!ui.keepMode)return `سحبت ${CMD_NAME[df.cmd]}<span class="sub">استخدمها أو احتفظ فيها من الأزرار اللي على الورقة</span>`;
       if(df.cmd)return 'اختر الورقة اللي تطلع بدالها';
       return 'بدّلها بورقة من أوراقك، أو ارمها';
     }
@@ -1343,14 +1352,15 @@ function renderGame(s){
             b.push(`<button class="btn ghost" data-a="seeNo">لا، خلّها</button>`);
           }else b.push(`<button class="btn ghost" data-a="seeBack">رجوع</button>`);
         }else if(!actionPossible(s,me,t))b.push(`<button class="btn ghost" data-a="skip">ما تقدر تستخدمه · كمّل</button>`);
+        if(s.action.card!=null&&!ui.sel.length&&!ui.pick.length&&ui.seeStep===0)b.push(`<button class="btn ghost" data-a="undoUse">↩ رجوع، ما بدي أستخدمها</button>`);
       }
       acts=b.join('');
     }
   }
 
   app.innerHTML=`
-    <div class="top"><span class="ttl">سكرو</span><span class="meta">جولة ${s.round}/${s.rounds} · ${esc(s.code)} · <span title="اتجاه الدور">${s.dir===-1?'↻ يسار':'↺ يمين'}</span></span><span class="grow"></span>
-      ${bigBtn()}${soundBtn()}<button class="btn sm ghost" data-a="rules">القواعد</button><button class="btn sm ghost" data-a="exit">خروج</button></div>
+    <div class="top"><span class="tblk"><span class="ttl">سكرو</span><span class="meta">جولة ${s.round}/${s.rounds} · ${esc(s.code)} · <span title="اتجاه الدور">${s.dir===-1?'↻ يسار':'↺ يمين'}</span></span></span><span class="grow"></span>
+      ${reloadBtn()}${bigBtn()}${soundBtn()}<button class="btn sm ghost" data-a="rules">القواعد</button><button class="btn sm ghost" data-a="exit">خروج</button></div>
     ${tbl?`<div class="table tbl"><div class="seat-top" style="--tc:${Math.max(1,st.top.length)}">${st.top.map(p=>oppHTML(p,'top')).join('')}</div><div class="seat-r">${st.r.map(p=>oppHTML(p,'side')).join('')}</div><div class="seat-l">${st.l.map(p=>oppHTML(p,'side')).join('')}</div>`:`<div class="opps">${st.top.map(p=>oppHTML(p,'')).join('')}</div>`}
     <div class="mid">
       ${s.screwBy&&s.status==='playing'?`<span class="banner">${esc(pname(s,s.screwBy))} ${said(s,s.screwBy)} سكرو! آخر دور</span>`:''}
@@ -1679,6 +1689,7 @@ document.addEventListener('click',async e=>{
     case 'exit':return openSheet('exit',exitHTML(S));
     case 'close':return closeSheet();
     case 'bigc':{const on=!document.body.classList.contains('bigc');document.body.classList.toggle('bigc',on);lsSet('skrew.big',on?'on':'off');return render()}
+    case 'undoUse':ui.sel=[];ui.pick=[];ui.keepMode=false;return commit('undoUse');
     case 'emo':ui.emo=!ui.emo;return render();
     case 'react':ui.emo=false;commit('react',{e:b.dataset.e});return render();
     case 'reload':location.replace(location.pathname+'?v='+Date.now());return;
