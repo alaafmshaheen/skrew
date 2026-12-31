@@ -570,7 +570,7 @@ function endTurn(s){
 function actionPossible(s,me,t){
   const mine=(s.hands[me]||[]).some(c=>c!=null);
   const opps=active(s).filter(p=>p.id!==me&&(s.hands[p.id]||[]).some(c=>c!=null));
-  const free=opps.filter(p=>s.screwBy!==p.id);
+  const free=opps;
   switch(t){
     case 'peekSelf':case 'basra':return mine;
     case 'peekOther':return opps.length>0;
@@ -690,7 +690,7 @@ const ACT={
     const type=s.action.type,N=pname(s,me);
     if(!sel.every(c=>has(s,c.p,c.s)))return E('الورقة تغيّرت، اختر من جديد');
     const mine=sel.filter(c=>c.p===me),oth=sel.filter(c=>c.p!==me);
-    const locked=p=>s.screwBy===p;
+    const locked=p=>false;
     const slotTxt=c=>`${c.p===me?'ورقته':'ورقة '+pname(s,c.p)} رقم ${c.s+1}`;
     const swapFx=(a,b)=>fx(s,me,'swap',[{from:L.slot(a.p,a.s),to:L.slot(b.p,b.s),card:null,vis:'none'},{from:L.slot(b.p,b.s),to:L.slot(a.p,a.s),card:null,vis:'none'}]);
     if(type==='peekSelf'){
@@ -1127,12 +1127,12 @@ function canPick(s,pid,i){
     if(s.drawnFrom==='discard'||ui.keepMode)return pid===me;
     if(f.must)return false;
     if(!f.cmd)return pid===me;
-    const lk=s.screwBy===pid;
+    const lk=false;
     switch(f.cmd){case 'peekSelf':case 'basra':case 'take':return pid===me;case 'peekOther':return pid!==me;case 'seeswap':return pid!==me;case 'swap':case 'heel':return pid===me||!lk;}
     return false;
   }
   if(s.phase!=='action')return false;
-  const t=s.action.type,mineSel=ui.sel.filter(c=>c.p===me),othSel=ui.sel.filter(c=>c.p!==me),locked=p=>s.screwBy===p;
+  const t=s.action.type,mineSel=ui.sel.filter(c=>c.p===me),othSel=ui.sel.filter(c=>c.p!==me),locked=p=>false;
   switch(t){
     case 'peekSelf':case 'basra':return pid===me;
     case 'peekOther':return pid!==me;
@@ -1466,7 +1466,7 @@ function rulesHTML(){
   <ul><li>1 إلى 10: أربع من كل رقم.</li><li>خد وهات و+20: أربع من كل وحدة.</li><li>بصرة، كعب داير، سكرو أخضر، سكرو أحمر: ثنتين من كل وحدة.</li><li>خد بس، See &amp; Swap، على كيفك، الحرامي، -1: وحدة من كل وحدة.</li></ul>
   <h3>سكرو</h3>
   <ul><li>بداية دورك، بعد ${RULES.minLaps} لفّات، تقدر تقول سكرو بدل السحب.</li>
-  <li>كل واحد ياخذ دور أخير، وأوراقك مقفولة ما أحد يبدّل معها.</li>
+  <li>كل واحد ياخذ دور أخير. إنت ما تلعب بعدها، بس الباقين يقدرون يبدّلون معك ويشوفون أوراقك بأوامرهم.</li>
   <li>لما تقول سكرو لازم تخمّن وين الحرامي: مع أي لاعب، أو في الكومة، أو في الأرض. لو خمّنت غلط تنضاف لك 10، واللي معه الحرامي ما ينحسب عليه الحرامي. لو خمّنت صح، الحرامي ينحسب 10 على اللي معه.</li>
   <li>بعدها تنكشف الأوراق، وكل واحد ياخذ مجموع أوراقه.</li>
   <li>بعد آخر جولة، صاحب أقل نقاط يفوز.</li></ul>
@@ -1513,7 +1513,7 @@ function botStep(id){
   const known=slots.filter(i=>m.mine[i]!=null),unknown=slots.filter(i=>m.mine[i]==null);
   let w={slot:-1,v:-99};known.forEach(i=>{const v=val(m.mine[i]);if(v>w.v)w={slot:i,v}});
   const opps=active(s).filter(p=>p.id!==id&&s.hands[p.id].some(c=>c!=null));
-  const free=opps.filter(p=>s.screwBy!==p.id);
+  const free=opps;
   const top=s.discard[s.discard.length-1];
   const act=(n,a)=>commit(n,a||{},id);
   const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -1550,7 +1550,7 @@ function botStep(id){
   if(t==='swap'){
     if(worst==null||!free.length)return act('skipAction');
     if(w.slot<0)w={slot:worst,v:5};
-    let o=null,ov=99;for(const k in m.opp){const [p,i]=k.split('|');if(s.screwBy===p)continue;const v=val(m.opp[k]);if(v<ov){ov=v;o={p,s:+i}}}
+    let o=null,ov=99;for(const k in m.opp){const [p,i]=k.split('|');const v=val(m.opp[k]);if(v<ov){ov=v;o={p,s:+i}}}
     if(!o||ov>=w.v){const p=rnd(free);o={p:p.id,s:rnd(slotsOf(p.id))};ov=null}
     const kn=m.opp[o.p+'|'+o.s],mineC=m.mine[w.slot];delete m.mine[w.slot];if(kn!=null)m.mine[w.slot]=kn;m.opp[o.p+'|'+o.s]=mineC;
     return act('resolve',{sel:[{p:id,s:w.slot},o]});
@@ -1565,7 +1565,7 @@ function botStep(id){
   if(t==='seeswap'){
     if(!opps.length)return act('skipAction');
     const sel=opps.map(p=>({p:p.id,s:rnd(slotsOf(p.id))}));sel.forEach(c=>m.opp[c.p+'|'+c.s]=s.hands[c.p][c.s]);
-    let best=null;sel.forEach(c=>{if(s.screwBy===c.p)return;const v=val(s.hands[c.p][c.s]);if(!best||v<best.v)best={c,v}});
+    let best=null;sel.forEach(c=>{const v=val(s.hands[c.p][c.s]);if(!best||v<best.v)best={c,v}});
     if(best&&w.slot>=0&&best.v<w.v){const theirs=s.hands[best.c.p][best.c.s];m.opp[best.c.p+'|'+best.c.s]=m.mine[w.slot];m.mine[w.slot]=theirs;return act('resolve',{sel,mode:'mine',a:best.c,mine:w.slot})}
     return act('resolve',{sel,mode:null});
   }
