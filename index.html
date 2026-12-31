@@ -138,6 +138,16 @@ input.code{text-transform:uppercase;letter-spacing:.25em;text-align:center;font-
 .opp{position:relative}
 .opp-drawn-anchor{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);visibility:hidden;pointer-events:none}
 .opp-drawn-anchor .card{--w:34px}
+/* quick emoji reactions */
+.me{position:relative}
+.rbtn{font-size:18px;line-height:1;width:34px;height:30px;padding:0}
+.rbtn.on{background:var(--rail)}
+.emobar{position:absolute;bottom:calc(100% + 6px);inset-inline:8px;z-index:6;display:flex;justify-content:space-around;gap:2px;background:var(--table);border:1px solid var(--brass-dk);border-radius:14px;padding:6px;box-shadow:0 10px 24px var(--shadow);animation:zin .15s ease-out}
+.emobar button{appearance:none;border:0;background:none;font-size:26px;line-height:1;padding:4px;cursor:pointer;border-radius:10px}
+.emobar button:active{transform:scale(1.3);background:var(--rail)}
+.rbub{position:absolute;top:-14px;inset-inline-end:-6px;z-index:7;font-size:36px;line-height:1;pointer-events:none;filter:drop-shadow(0 4px 8px var(--shadow));animation:rpop 2.6s ease-out forwards}
+.me>.rbub{top:-22px;inset-inline-end:10px;font-size:42px}
+@keyframes rpop{0%{transform:scale(.2) translateY(10px);opacity:0}12%{transform:scale(1.25);opacity:1}22%{transform:scale(1)}80%{opacity:1;transform:translateY(-6px)}100%{opacity:0;transform:translateY(-18px)}}
 /* side seats only as wide as their cards; piles shrink to fit the middle */
 .table .opp.side{width:min-content;min-width:0}
 .table .mid{container-type:inline-size}
@@ -761,6 +771,11 @@ const ACT={
     addLog(s,`صاحب اللعبة تخطّى دور ${pname(s,cur)}`,me);endTurn(s);return{};
   },
   nextRound(s,me){if(s.hostId!==me||s.status!=='reveal')return E('');s.round++;newRound(s);return{}},
+  react(s,me,{e}){
+    if(!s.players.some(p=>p.id===me)||!REACTS.includes(e))return E('');
+    s.reacts=(s.reacts||[]).slice(-7);s.reactSeq=(s.reactSeq||0)+1;
+    s.reacts.push({id:s.reactSeq,by:me,e});return{};
+  },
   toLobby(s,me){
     if(s.hostId!==me||s.status!=='over')return E('');
     s.players=s.players.filter(p=>!gone(s,p.id));s.left={};
@@ -797,6 +812,7 @@ const SOUNDS={
   turn:c=>{tone(c,660,.14,'sine',.16);tone(c,990,.22,'sine',.14,.11)},
   screw:c=>{tone(c,523,.12,'triangle',.18);tone(c,659,.12,'triangle',.18,.1);tone(c,784,.34,'triangle',.2,.2)},
   shuffle:c=>{for(let i=0;i<7;i++)noise(c,.06,2000+Math.random()*900,1.5,.35,i*.055)},
+  pop:c=>{tone(c,880,.08,'sine',.12);tone(c,1320,.1,'sine',.1,.06)},
   win:c=>{[523,659,784,1047].forEach((f,i)=>tone(c,f,.25,'triangle',.13,i*.09))}
 };
 function play(n){if(!SFX.on||!SOUNDS[n])return;try{const c=actx();if(c)SOUNDS[n](c)}catch(e){}}
@@ -822,7 +838,8 @@ let toastT;
 function toast(m){if(!m)return;const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2800)}
 
 /* Moves apply on this phone first (instant), then sync to the shared table in order. */
-const OPTIMISTIC=new Set(['draw','takeFloor','keep','discardDrawn','skipAction','resolve','throwCard','screw','ready','chooseCmd']);
+const REACTS=['😂','🔥','😱','😎','👏','😡','🤫','🥲'];
+const OPTIMISTIC=new Set(['react','draw','takeFloor','keep','discardDrawn','skipAction','resolve','throwCard','screw','ready','chooseCmd']);
 let chain=Promise.resolve();
 ui.pending=0;
 function commit(name,args,actor){
@@ -1231,7 +1248,19 @@ function statusText(s){
   return `دور ${n}`;
 }
 
+function seenReacts(s){
+  const rs=s.reacts||[];const top=rs.length?rs[rs.length-1].id:0;
+  if(ui.reactMax==null){ui.reactMax=top;ui.reactAt={};return}
+  let fresh=false;rs.forEach(r=>{if(r.id>ui.reactMax){ui.reactAt[r.id]=Date.now();if(r.by!==me)play('pop');fresh=true}});
+  if(top>ui.reactMax)ui.reactMax=top;
+  if(fresh){clearTimeout(ui.reactT);ui.reactT=setTimeout(()=>{if(S)render()},2700)}
+}
+function reactHTML(s,pid){
+  const now=Date.now(),r=[...(s.reacts||[])].reverse().find(x=>x.by===pid&&ui.reactAt&&ui.reactAt[x.id]&&now-ui.reactAt[x.id]<2600);
+  return r?`<span class="rbub" style="animation-delay:-${now-ui.reactAt[r.id]}ms">${r.e}</span>`:'';
+}
 function renderGame(s){
+  seenReacts(s);
   const order=playerOrder(s),opps=order.filter(p=>p.id!==me),meP=s.players.find(p=>p.id===me);
   const cur=s.players[s.turn],mine=isTurn(s,me),out=gone(s,me);
   const top=floorTop(s);
@@ -1248,7 +1277,7 @@ function renderGame(s){
       <div class="who"><div class="nm"><i class="pdot" style="--pc:${pcol(s,p.id)}"></i>${esc(p.name)}</div><div class="sc">${totalScore(s,p.id)} نقطة</div>${s.status==='playing'&&cur.id===p.id?`<span class="chip gold">${hasDrawn?(pub?(p.g==='f'?'أخذت من الأرض':'أخذ من الأرض'):(p.g==='f'?'سحبت':'سحب')):(p.g==='f'?'دورها':'دوره')}</span>`:''}
       ${p.bot?'<span class="chip">كمبيوتر</span> ':''}${gone(s,p.id)?'<span class="chip">طلع</span>':s.screwBy===p.id?`<span class="chip red">${said(s,p.id)} سكرو</span>`:s.status==='peek'&&s.ready[p.id]?'<span class="chip green">جاهز</span>':''}</div>
       <div class="hand">${s.hands[p.id].map((_,i)=>slotHTML(s,p.id,i,v==='side'?'c-side':v==='top'?'c-xs':'c-op')).join('')}</div>
-      ${oppDrawn(p)}
+      ${oppDrawn(p)}${reactHTML(s,p.id)}
     </div>`;
   const tbl=opps.length>=2;
   const st=!tbl?{top:opps,r:[],l:[]}:opps.length===2?{top:[],r:[opps[0]],l:[opps[1]]}:{r:[opps[0]],top:opps.slice(1,opps.length-1),l:[opps[opps.length-1]]};
@@ -1305,7 +1334,8 @@ function renderGame(s){
     ${tbl?'</div>':''}
     ${shortLand()?'':heldHTML}
     <div class="me ${mine?'turn':''}">
-      <div class="head"><span>${meP?`<i class="pdot" style="--pc:${pcol(s,me)}"></i>`+esc(meP.name):''}</span>${meP?`<span class="chip">${totalScore(s,me)} نقطة</span>`:''}${mine?'<span class="chip gold">دورك!</span>':''}${s.screwBy===me?'<span class="chip red">قلت سكرو</span>':''}</div>
+      <div class="head"><span>${meP?`<i class="pdot" style="--pc:${pcol(s,me)}"></i>`+esc(meP.name):''}</span>${meP?`<span class="chip">${totalScore(s,me)} نقطة</span>`:''}${mine?'<span class="chip gold">دورك!</span>':''}${s.screwBy===me?'<span class="chip red">قلت سكرو</span>':''}${meP?`<span class="grow"></span><button class="btn sm ghost icon rbtn${ui.emo?' on':''}" data-a="emo" aria-label="إيموجي">😀</button>`:''}</div>
+      ${meP&&ui.emo?`<div class="emobar">${REACTS.map(x=>`<button data-a="react" data-e="${x}">${x}</button>`).join('')}</div>`:''}${reactHTML(s,me)}
       <div class="hand">${myHand}</div>
       ${meP&&!out&&s.status==='playing'&&s.screwBy!==me&&s.discard.length&&!myPicksBusy(s)?'<div class="hint">بدورك: اضغط على ورقتك تحرقها لو نفس ورقة الأرض</div>':''}
       ${out?`<button class="btn primary" data-a="rejoin">ارجع للعبة</button>`:''}
@@ -1613,6 +1643,8 @@ document.addEventListener('click',async e=>{
     case 'exit':return openSheet('exit',exitHTML(S));
     case 'close':return closeSheet();
     case 'bigc':{const on=!document.body.classList.contains('bigc');document.body.classList.toggle('bigc',on);lsSet('skrew.big',on?'on':'off');return render()}
+    case 'emo':ui.emo=!ui.emo;return render();
+    case 'react':ui.emo=false;commit('react',{e:b.dataset.e});return render();
     case 'sound':SFX.on=!SFX.on;lsSet('skrew.sound',SFX.on?'on':'off');if(SFX.on)play('flip');return render();
     case 'copy':{const t=S?.code||'';try{await navigator.clipboard.writeText(t);toast('انسخ الرمز')}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('codeTxt'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('الرمز محدد، انسخه')}return}
     case 'leaveNow':{closeSheet();if(S&&!gone(S,me)&&S.status!=='over')await commit('quit');leaveLocal();return}
