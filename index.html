@@ -60,6 +60,9 @@ button{font:inherit;color:inherit}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grow{flex:1}
 
+.homebar{display:flex;justify-content:flex-end;margin-bottom:-10px}
+.homebar .btn{display:inline-flex;align-items:center;gap:6px}
+.homebar .btn svg{width:18px;height:18px}
 .choose{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pick{appearance:none;border:2px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--rail),transparent 25%);padding:18px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--fg);font:inherit;box-shadow:0 4px 0 var(--table)}
 .pick:active{transform:translateY(2px)}
@@ -932,7 +935,7 @@ function watch(c){
 }
 function leaveLocal(){ui.homeStep=null;unsub?.();unsub=null;S=null;gameRef=null;code=null;lsSet('skrew.code',null);zoomCb=null;hideZoom();closeSheet();renderHome()}
 
-const APP_VER=41;
+const APP_VER=42;
 /* keep the page from zooming: block pinch and double-tap zoom on phones */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
@@ -1218,6 +1221,7 @@ const soundBtn=()=>`<button class="btn sm ghost icon" data-a="sound" aria-label=
 function renderHome(msg){
   const nm=lsGet('skrew.name')||'';
   app.innerHTML=`<div class="home">
+    <div class="homebar"><button class="btn sm ghost" data-a="reload" aria-label="تحديث الصفحة">${RELOAD_ICON}<span>تحديث</span></button></div>
     <div class="mark">سكرو<small>العبوها أونلاين، كل واحد من جواله</small></div>
     ${msg?`<p class="err" style="text-align:center">${esc(msg)}</p>`:''}
     ${!ui.homeStep?`
