@@ -1224,7 +1224,6 @@ function renderHome(msg){
   app.innerHTML=`<div class="home">
     <div class="homebar"><button class="btn sm ghost" data-a="reload" aria-label="تحديث الصفحة">${RELOAD_ICON}<span>تحديث</span></button></div>
     <div class="mark">سكرو<small>العبوها أونلاين، كل واحد من جواله</small></div>
-    <p class="ver">نسخة ${APP_VER}</p>
     ${msg?`<p class="err" style="text-align:center">${esc(msg)}</p>`:''}
     ${!ui.homeStep?`
     <div class="choose">
@@ -1843,7 +1842,7 @@ async function joinGame(){
 }
 
 /* ---------- boot ---------- */
-if(lsGet('skrew.justReloaded')){lsSet('skrew.justReloaded',null);setTimeout(()=>toast(`تم التحديث ✓ · نسخة ${APP_VER}`),300)}
+if(lsGet('skrew.justReloaded')){lsSet('skrew.justReloaded',null);setTimeout(()=>toast('تم التحديث ✓'),300)}
 (async function boot(){
   if(!FIREBASE_CONFIG){blocked('التطبيق جاهز، بس ناقصه إعدادات Firebase.');return}
   try{db=getDatabase(initializeApp(FIREBASE_CONFIG))}catch(e){blocked('إعدادات Firebase غير صحيحة.');return}
