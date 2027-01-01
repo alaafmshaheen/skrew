@@ -62,7 +62,7 @@ button{font:inherit;color:inherit}
 
 .ver{margin:-14px 0 0;text-align:center;font-size:11px;color:var(--muted);opacity:.7}
 .enjoy{margin:4px 0 0;text-align:center;font-family:var(--font-display);font-size:20px;color:var(--brass-2);direction:ltr;letter-spacing:.02em}
-.homebar{display:flex;justify-content:space-between;margin-bottom:-10px}
+.homebar{display:flex;justify-content:flex-end;margin-bottom:-10px}
 .bye{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
 .bye .wave{font-size:72px;line-height:1.2}
 .bye h2{font-family:var(--font-display);font-weight:400;font-size:40px;color:var(--brass);margin:0}
@@ -1243,7 +1243,7 @@ const soundBtn=()=>`<button class="btn sm ghost icon" data-a="sound" aria-label=
 function renderHome(msg){
   const nm=lsGet('skrew.name')||'';
   app.innerHTML=`<div class="home">
-    <div class="homebar"><button class="btn sm ghost" data-a="bye">خروج</button><button class="btn sm ghost" data-a="reload" aria-label="تحديث الصفحة">${RELOAD_ICON}<span>تحديث</span></button></div>
+    <div class="homebar"><button class="btn sm ghost" data-a="reload" aria-label="تحديث الصفحة">${RELOAD_ICON}<span>تحديث</span></button></div>
     <div class="mark">سكرو<small>العبوها أونلاين، كل واحد من جواله</small></div>
     ${msg?`<p class="err" style="text-align:center">${esc(msg)}</p>`:''}
     ${!ui.homeStep?`
