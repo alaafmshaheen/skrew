@@ -60,6 +60,7 @@ button{font:inherit;color:inherit}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grow{flex:1}
 
+.ver{margin:-14px 0 0;text-align:center;font-size:11px;color:var(--muted);opacity:.7}
 .homebar{display:flex;justify-content:flex-end;margin-bottom:-10px}
 .homebar .btn{display:inline-flex;align-items:center;gap:6px}
 .homebar .btn svg{width:18px;height:18px}
@@ -935,7 +936,7 @@ function watch(c){
 }
 function leaveLocal(){ui.homeStep=null;unsub?.();unsub=null;S=null;gameRef=null;code=null;lsSet('skrew.code',null);zoomCb=null;hideZoom();closeSheet();renderHome()}
 
-const APP_VER=42;
+const APP_VER=43;
 /* keep the page from zooming: block pinch and double-tap zoom on phones */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
@@ -1223,6 +1224,7 @@ function renderHome(msg){
   app.innerHTML=`<div class="home">
     <div class="homebar"><button class="btn sm ghost" data-a="reload" aria-label="تحديث الصفحة">${RELOAD_ICON}<span>تحديث</span></button></div>
     <div class="mark">سكرو<small>العبوها أونلاين، كل واحد من جواله</small></div>
+    <p class="ver">نسخة ${APP_VER}</p>
     ${msg?`<p class="err" style="text-align:center">${esc(msg)}</p>`:''}
     ${!ui.homeStep?`
     <div class="choose">
@@ -1236,7 +1238,7 @@ function renderHome(msg){
       ${ui.homeStep==='join'?`<label for="jc">رمز الغرفة</label>
       <input id="jc" class="code" type="text" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text">`:''}
       <label for="nm">اسمك</label>
-      <input id="nm" type="text" maxlength="14" value="${esc(nm)}" autocomplete="nickname">
+      <input id="nm" type="text" maxlength="14" value="${esc(ui.nmDraft||'')}" autocomplete="off">
       <div class="seg" role="group" aria-label="ولد أو بنت"><button class="btn sm ${myG()==='f'?'on':''}" data-a="setG" data-g="f">بنت</button><button class="btn sm ${myG()==='m'?'on':''}" data-a="setG" data-g="m">ولد</button></div>
       ${ui.homeErr?`<p class="err">${esc(ui.homeErr)}</p>`:''}
       <button class="btn primary" data-a="${ui.homeStep==='join'?'join':ui.homeStep==='bots'?'createBots':'create'}" ${ui.creating?'disabled':''}>${ui.homeStep==='join'?'ادخل':ui.homeStep==='bots'?'ابدأ':'أنشئ الغرفة'}</button>
@@ -1716,7 +1718,7 @@ document.addEventListener('click',async e=>{
     case 'undoUse':ui.sel=[];ui.pick=[];ui.keepMode=false;return commit('undoUse');
     case 'emo':ui.emo=!ui.emo;return render();
     case 'react':ui.emo=false;commit('react',{e:b.dataset.e});return render();
-    case 'reload':location.replace(location.pathname+'?v='+Date.now());return;
+    case 'reload':{toast('جاري التحديث…');b.disabled=true;lsSet('skrew.justReloaded','1');setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()),250);return}
     case 'sound':SFX.on=!SFX.on;lsSet('skrew.sound',SFX.on?'on':'off');if(SFX.on)play('flip');return render();
     case 'copy':{const t=S?.code||'';try{await navigator.clipboard.writeText(t);toast('انسخ الرمز')}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('codeTxt'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('الرمز محدد، انسخه')}return}
     case 'leaveNow':{closeSheet();if(S&&!gone(S,me)&&S.status!=='over')await commit('quit');leaveLocal();return}
@@ -1735,7 +1737,7 @@ document.addEventListener('click',async e=>{
     case 'skip':return commit('skipAction');
     case 'throwMode':ui.mode=ui.mode==='throw'?null:'throw';ui.sel=[];return render();
     case 'confirm':return confirmAction();
-    case 'setG':{const nm=document.getElementById('nm')?.value,jc=document.getElementById('jc')?.value;if(nm!=null)lsSet('skrew.name',nm.trim().slice(0,14));lsSet('skrew.g',b.dataset.g);renderHome();if(jc){const j=document.getElementById('jc');if(j)j.value=jc}return}
+    case 'setG':{const nm=document.getElementById('nm')?.value,jc=document.getElementById('jc')?.value;lsSet('skrew.g',b.dataset.g);renderHome();if(jc){const j=document.getElementById('jc');if(j)j.value=jc}if(nm){const n=document.getElementById('nm');if(n)n.value=nm}return}
     case 'color':return commit('setColor',{c:+b.dataset.c});
     case 'endBurn':return commit('endBurn');
     case 'choose':return commit('chooseCmd',{type:b.dataset.t});
@@ -1807,7 +1809,8 @@ async function confirmAction(){
 
 /* ---------- home actions ---------- */
 function myG(){return lsGet('skrew.g')==='m'?'m':(lsGet('skrew.g')==='f'?'f':'')}
-function readName(){return (document.getElementById('nm')?.value||lsGet('skrew.name')||'').trim().slice(0,14)}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='nm')ui.nmDraft=e.target.value});
+function readName(){return (document.getElementById('nm')?.value||'').trim().slice(0,14)}
 const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 async function createGame(nBots){
   if(ui.creating)return;
@@ -1840,6 +1843,7 @@ async function joinGame(){
 }
 
 /* ---------- boot ---------- */
+if(lsGet('skrew.justReloaded')){lsSet('skrew.justReloaded',null);setTimeout(()=>toast(`تم التحديث ✓ · نسخة ${APP_VER}`),300)}
 (async function boot(){
   if(!FIREBASE_CONFIG){blocked('التطبيق جاهز، بس ناقصه إعدادات Firebase.');return}
   try{db=getDatabase(initializeApp(FIREBASE_CONFIG))}catch(e){blocked('إعدادات Firebase غير صحيحة.');return}
