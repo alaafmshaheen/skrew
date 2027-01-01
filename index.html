@@ -932,7 +932,7 @@ function watch(c){
 }
 function leaveLocal(){ui.homeStep=null;unsub?.();unsub=null;S=null;gameRef=null;code=null;lsSet('skrew.code',null);zoomCb=null;hideZoom();closeSheet();renderHome()}
 
-const APP_VER=39;
+const APP_VER=40;
 /* keep the page from zooming: block pinch and double-tap zoom on phones */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
@@ -1444,7 +1444,13 @@ function openResult(s){
   let foot='';
   if(over)foot=(isPlayer(s,me)?`<p class="again">نلعب مرة ثانية؟</p><button class="btn primary" data-a="again">إيه، يلا!</button><button class="btn" data-a="toLobby">غيّر الإعدادات</button>`:``)+`<button class="btn ghost" data-a="leaveNow">خروج</button>`;
   else foot=isPlayer(s,me)?`<button class="btn primary" data-a="nextRound">الجولة ${s.round+1}</button><button class="btn" data-a="endGame">إنهاء اللعبة</button>`:`<p class="note">بانتظار صاحب اللعبة…</p><button class="btn ghost" data-a="exit">خروج</button>`;
-  const th=r&&r.thief?`<p class="thl">الحرامي كان ${esc(whereTxt(s,r.thief.where))} · ${esc(pname(s,r.caller))} ${r.caller&&s.players.find(p=>p.id===r.caller)?.g==='f'?'خمّنت':'خمّن'} ${esc(whereTxt(s,r.thief.guess))} ${r.thief.caught?'✓ صح':`✗ غلط، +10${r.thief.voided?` والحرامي ما انحسب على ${esc(pname(s,r.thief.where.p))}`:''}`}</p>`:'';
+  const th=r&&r.thief?(()=>{const t=r.thief,cp=s.players.find(p=>p.id===r.caller),cf=cp&&cp.g==='f',cn=esc(pname(s,r.caller));
+    const at=t.where.k==='p'?(t.where.p===r.caller?(cf?'معها':'معه'):'مع '+esc(pname(s,t.where.p))):t.where.k==='deck'?'بالكومة':'بالأرض';
+    const gs=t.guess?(t.guess.k==='p'?(t.guess.p===r.caller?(cf?'معها':'معه'):'مع '+esc(pname(s,t.guess.p))):t.guess.k==='deck'?'بالكومة':'بالأرض'):'';
+    if(t.caught)return `<p class="thl">✓ ${cn} ${cf?'لقت':'لقى'} الحرامي ${at}</p>`;
+    let x=`✗ ${cn} ${cf?'خمّنت':'خمّن'} ${gs}، والحرامي كان ${at} · عليه${cf?'ا':''} <bdi dir="ltr">+10</bdi>`;
+    if(t.voided)x+=t.where.p===r.caller?` · والحرامي نفسه ما انحسب (0 بدل 10)`:` · و${esc(pname(s,t.where.p))} ما ينحسب عليه${s.players.find(p=>p.id===t.where.p)?.g==='f'?'ا':''} الحرامي`;
+    return `<p class="thl">${x}</p>`})():'';
   openSheet('result',`<div class="resv">${head}${board}${rows?`<h3>أوراق آخر جولة</h3>${th}<div class="res${s.players.length>3?' two':''}">${rows}</div>`:''}<div class="foot">${foot}</div></div>`);
 }
 
