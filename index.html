@@ -61,7 +61,12 @@ button{font:inherit;color:inherit}
 .grow{flex:1}
 
 .ver{margin:-14px 0 0;text-align:center;font-size:11px;color:var(--muted);opacity:.7}
-.homebar{display:flex;justify-content:flex-end;margin-bottom:-10px}
+.enjoy{margin:4px 0 0;text-align:center;font-family:var(--font-display);font-size:20px;color:var(--brass-2);direction:ltr;letter-spacing:.02em}
+.homebar{display:flex;justify-content:space-between;margin-bottom:-10px}
+.bye{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:20px}
+.bye .wave{font-size:72px;line-height:1.2}
+.bye h2{font-family:var(--font-display);font-weight:400;font-size:40px;color:var(--brass);margin:0}
+.bye p{margin:0;color:var(--muted);max-width:30ch;line-height:1.7}
 .homebar .btn{display:inline-flex;align-items:center;gap:6px}
 .homebar .btn svg{width:18px;height:18px}
 .choose{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -427,6 +432,9 @@ body.fit3 .me .hint,body.fit4 .me .hint,body.fit3 .log,body.fit4 .log{display:no
   .resv .foot .btn{padding:8px}
 }
 .resv .foot .note{flex-basis:100%;text-align:center}
+.agl{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.agp{font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--table);border:1px solid var(--line);display:inline-flex;align-items:center}
+.agp.ok{border-color:var(--green);color:#9be3bb}.agp.out{opacity:.55;text-decoration:line-through}.agp.wait{color:var(--muted)}
 .resv .foot .again{flex-basis:100%;margin:0;text-align:center;font-family:var(--font-display);font-size:22px;color:var(--brass-2);line-height:1.2}
 </style>
 </head>
@@ -595,6 +603,15 @@ function actionPossible(s,me,t){
   }
   return false;
 }
+function maybeRestart(s){
+  if(s.status!=='over')return;
+  const stay=s.players.filter(p=>!gone(s,p.id)&&!p.bot);const r=s.againReady||{};
+  if(!stay.length||!stay.every(p=>r[p.id]))return;
+  s.players=s.players.filter(p=>!gone(s,p.id));s.left={};s.againReady={};
+  if(s.players.length<2){s.status='lobby';s.round=0;s.result=null;s.scores={};return}
+  s.round=1;s.scores={};s.players.forEach(p=>s.scores[p.id]=[]);s.log=[];s.result=null;newRound(s);
+  addLog(s,'بدأت لعبة جديدة');
+}
 const isPlayer=(s,id)=>s.players.some(p=>p.id===id&&!p.bot);
 const isTurn=(s,me)=>s.status==='playing'&&s.players[s.turn]?.id===me;
 const has=(s,p,i)=>!!s.hands[p]&&s.hands[p][i]!=null;
@@ -609,6 +626,7 @@ const ACT={
     s.players.push({id:me,name,g:g||'m'});return{};
   },
   quit(s,me){
+    if(s.status==='over'){if(!s.players.some(p=>p.id===me))return{};s.left=s.left||{};s.left[me]=true;if(s.againReady)delete s.againReady[me];maybeRestart(s);return{}}
     if(s.status==='lobby'){
       s.players=s.players.filter(p=>p.id!==me);
       if(s.hostId===me&&s.players.length)s.hostId=s.players[0].id;return{};
@@ -810,11 +828,9 @@ const ACT={
     s.reacts.push({id:s.reactSeq,by:me,e});return{};
   },
   again(s,me){
-    if(!isPlayer(s,me)||s.status!=='over')return E('');
-    s.players=s.players.filter(p=>!gone(s,p.id));s.left={};
-    if(s.players.length<2){s.status='lobby';s.round=0;s.result=null;s.scores={};return{}}
-    s.round=1;s.scores={};s.players.forEach(p=>s.scores[p.id]=[]);s.log=[];s.result=null;newRound(s);
-    addLog(s,`${pname(s,me)} بدأ لعبة جديدة`,me);return{};
+    if(!isPlayer(s,me)||gone(s,me)||s.status!=='over')return E('');
+    s.againReady=s.againReady||{};s.againReady[me]=true;
+    maybeRestart(s);return{};
   },
   toLobby(s,me){
     if(!isPlayer(s,me)||s.status!=='over')return E('');
@@ -936,7 +952,7 @@ function watch(c){
 }
 function leaveLocal(){ui.homeStep=null;unsub?.();unsub=null;S=null;gameRef=null;code=null;lsSet('skrew.code',null);zoomCb=null;hideZoom();closeSheet();renderHome()}
 
-const APP_VER=43;
+const APP_VER=44;
 /* keep the page from zooming: block pinch and double-tap zoom on phones */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
@@ -1222,7 +1238,7 @@ const soundBtn=()=>`<button class="btn sm ghost icon" data-a="sound" aria-label=
 function renderHome(msg){
   const nm=lsGet('skrew.name')||'';
   app.innerHTML=`<div class="home">
-    <div class="homebar"><button class="btn sm ghost" data-a="reload" aria-label="تحديث الصفحة">${RELOAD_ICON}<span>تحديث</span></button></div>
+    <div class="homebar"><button class="btn sm ghost" data-a="bye">خروج</button><button class="btn sm ghost" data-a="reload" aria-label="تحديث الصفحة">${RELOAD_ICON}<span>تحديث</span></button></div>
     <div class="mark">سكرو<small>العبوها أونلاين، كل واحد من جواله</small></div>
     ${msg?`<p class="err" style="text-align:center">${esc(msg)}</p>`:''}
     ${!ui.homeStep?`
@@ -1231,7 +1247,8 @@ function renderHome(msg){
       <button class="pick" data-a="homeStep" data-step="join"><span class="pi"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11M10 7l5 5-5 5"/></svg></span><b>ادخل غرفة</b><small>عندك رمز من صاحبك</small></button>
     </div>
     <button class="btn" data-a="homeStep" data-step="bots">العب ضد الكمبيوتر</button>
-    <button class="btn ghost" data-a="rules">القواعد</button>`:`
+    <button class="btn ghost" data-a="rules">القواعد</button>
+    <p class="enjoy">Enjoy the game</p>`:`
     <div class="panel">
       <h2 class="steph">${ui.homeStep==='join'?'ادخل غرفة':ui.homeStep==='bots'?'العب ضد الكمبيوتر':'أنشئ غرفة'}</h2>
       ${ui.homeStep==='join'?`<label for="jc">رمز الغرفة</label>
@@ -1447,7 +1464,9 @@ function openResult(s){
     ?`<div class="win"><span class="wt">🏆 ${winners.length>1?'الفائزين':winners[0]?.g==='f'?'الفائزة':'الفائز'}</span><b>${wn}</b><small>${best} نقطة · انتهت اللعبة</small></div>`
     :`<div class="win"><span class="wt">الجولة ${s.round} من ${s.rounds} · أقل مجموع</span><b>${rwp?esc(rwp.name):''}</b><small>${rwp?`${rwp.g==='f'?'تبدأ':'يبدأ'} الجولة الجاية`:''}</small></div>`;
   let foot='';
-  if(over)foot=(isPlayer(s,me)?`<p class="again">نلعب مرة ثانية؟</p><button class="btn primary" data-a="again">إيه، يلا!</button><button class="btn" data-a="toLobby">غيّر الإعدادات</button>`:``)+`<button class="btn ghost" data-a="leaveNow">خروج</button>`;
+  const rdy=s.againReady||{};
+  const who=over?`<div class="agl">${s.players.filter(p=>!p.bot).map(p=>`<span class="agp ${gone(s,p.id)?'out':rdy[p.id]?'ok':'wait'}"><i class="pdot" style="--pc:${pcol(s,p.id)}"></i>${esc(p.name)} · ${gone(s,p.id)?(p.g==='f'?'طلعت':'طلع'):rdy[p.id]?'✓ مستعد'+(p.g==='f'?'ة':''):'⏳ ينتظر'}</span>`).join('')}</div>`:'';
+  if(over)foot=(isPlayer(s,me)&&!gone(s,me)?`<p class="again">نلعب مرة ثانية؟</p>${who}<button class="btn primary" data-a="again" ${rdy[me]?'disabled':''}>${rdy[me]?'✓ مستعد · بانتظار الباقين':'إيه، يلا!'}</button><button class="btn" data-a="toLobby">غيّر الإعدادات</button>`:who)+`<button class="btn ghost" data-a="leaveNow">خروج</button>`;
   else foot=isPlayer(s,me)?`<button class="btn primary" data-a="nextRound">الجولة ${s.round+1}</button><button class="btn" data-a="endGame">إنهاء اللعبة</button>`:`<p class="note">بانتظار صاحب اللعبة…</p><button class="btn ghost" data-a="exit">خروج</button>`;
   const th=r&&r.thief?(()=>{const t=r.thief,cp=s.players.find(p=>p.id===r.caller),cf=cp&&cp.g==='f',cn=esc(pname(s,r.caller));
     const at=t.where.k==='p'?(t.where.p===r.caller?(cf?'معها':'معه'):'مع '+esc(pname(s,t.where.p))):t.where.k==='deck'?'بالكومة':'بالأرض';
@@ -1717,10 +1736,12 @@ document.addEventListener('click',async e=>{
     case 'undoUse':ui.sel=[];ui.pick=[];ui.keepMode=false;return commit('undoUse');
     case 'emo':ui.emo=!ui.emo;return render();
     case 'react':ui.emo=false;commit('react',{e:b.dataset.e});return render();
+    case 'bye':{try{window.close()}catch(e){}setTimeout(()=>{if(!window.closed)app.innerHTML=`<div class="bye"><div class="wave">👋</div><h2>مع السلامة</h2><p>${myG()==='m'?'الآيفون ما يسمح للعبة تسكّر نفسها. اسحب من تحت الشاشة لفوق، وبعدها اسحب اللعبة لفوق عشان تنقفل.':'الآيفون ما يسمح للعبة تسكّر نفسها. اسحبي من تحت الشاشة لفوق، وبعدها اسحبي اللعبة لفوق عشان تنقفل.'}</p><button class="btn ghost" data-a="home">رجوع للعبة</button></div>`},150);return}
+    case 'home':return renderHome();
     case 'reload':{toast('جاري التحديث…');b.disabled=true;lsSet('skrew.justReloaded','1');setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()),250);return}
     case 'sound':SFX.on=!SFX.on;lsSet('skrew.sound',SFX.on?'on':'off');if(SFX.on)play('flip');return render();
     case 'copy':{const t=S?.code||'';try{await navigator.clipboard.writeText(t);toast('انسخ الرمز')}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById('codeTxt'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);toast('الرمز محدد، انسخه')}return}
-    case 'leaveNow':{closeSheet();if(S&&!gone(S,me)&&S.status!=='over')await commit('quit');leaveLocal();return}
+    case 'leaveNow':{closeSheet();if(S&&!gone(S,me))await commit('quit');leaveLocal();return}
     case 'endGame':closeSheet();return commit('endGame');
     case 'rejoin':{const name=S.players.find(p=>p.id===me)?.name||lsGet('skrew.name')||'لاعب';return commit('join',{name})}
     case 'dir':return commit('dir',{d:+b.dataset.d});
