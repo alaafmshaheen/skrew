@@ -955,7 +955,7 @@ function watch(c){
 }
 function leaveLocal(){ui.homeStep=null;unsub?.();unsub=null;S=null;gameRef=null;code=null;lsSet('skrew.code',null);zoomCb=null;hideZoom();closeSheet();renderHome()}
 
-const APP_VER=45;
+const APP_VER=46;
 /* keep the page from zooming: block pinch and double-tap zoom on phones */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
@@ -1200,7 +1200,7 @@ function canPick(s,pid,i){
 function slotHTML(s,pid,i,sz){
   const c=s.hands[pid][i];
   if(c==null)return `<div class="slot empty"><span class="hole"></span><span class="n">${i+1}</span></div>`;
-  const showAll=s.status==='reveal'||s.status==='over';
+  const showAll=(s.status==='reveal'||s.status==='over')&&endPhase(s)>=1;
   const peek=pid===me&&s.status==='peek'&&RULES.peekSlots.includes(i)&&!s.ready[me];
   const up=showAll||peek||revealed(c);
   const can=canPick(s,pid,i),tt=!can&&canBurn(s,pid,i);
@@ -1341,6 +1341,13 @@ function reactHTML(s,pid){
   const now=Date.now(),r=[...(s.reacts||[])].reverse().find(x=>x.by===pid&&ui.reactAt&&ui.reactAt[x.id]&&now-ui.reactAt[x.id]<2600);
   return r?`<span class="rbub" style="animation-delay:-${now-ui.reactAt[r.id]}ms">${r.e}</span>`:'';
 }
+/* round end: first let everyone see the last move, then turn all cards face up, then show the results */
+function endPhase(s){
+  if(s.status!=='reveal'&&s.status!=='over')return 2;
+  const key=s.code+'|'+s.round+'|'+s.status;
+  if(ui.endKey!==key){ui.endKey=key;ui.endAt=Date.now();setTimeout(()=>{if(S)render()},1700);setTimeout(()=>{if(S)render()},4000)}
+  const t=Date.now()-ui.endAt;return t<1600?0:t<3900?1:2;
+}
 function renderGame(s){
   seenReacts(s);
   const order=playerOrder(s),opps=order.filter(p=>p.id!==me),meP=s.players.find(p=>p.id===me);
@@ -1404,6 +1411,7 @@ function renderGame(s){
       ${reloadBtn()}${bigBtn()}${soundBtn()}<button class="btn sm ghost" data-a="rules">القواعد</button><button class="btn sm ghost" data-a="exit">خروج</button></div>
     ${tbl?`<div class="table tbl"><div class="seat-top" style="--tc:${Math.max(1,st.top.length)}">${st.top.map(p=>oppHTML(p,'top')).join('')}</div><div class="seat-r">${st.r.map(p=>oppHTML(p,'side')).join('')}</div><div class="seat-l">${st.l.map(p=>oppHTML(p,'side')).join('')}</div>`:`<div class="opps">${st.top.map(p=>oppHTML(p,'')).join('')}</div>`}
     <div class="mid">
+      ${(s.status==='reveal'||s.status==='over')&&endPhase(s)<2?`<span class="banner">${endPhase(s)===0?'آخر حركة…':'انتهت الجولة · نكشف الأوراق'}</span>`:''}
       ${s.screwBy&&s.status==='playing'?`<span class="banner">${esc(pname(s,s.screwBy))} ${said(s,s.screwBy)} سكرو! آخر دور</span>`:''}
       <div class="pile-row">
         <div class="pile deckpile"><button class="slot${deckCan?' can':''}" data-a="draw" data-zone="deck" ${deckCan?'':'disabled'} aria-label="اسحب من الكومة"><span class="stack deck">${backHTML('')}</span></button><span>${s.deck.length} ورقة</span></div>
@@ -1424,7 +1432,7 @@ function renderGame(s){
       ${out?`<button class="btn primary" data-a="rejoin">ارجع للعبة</button>`:''}
     </div>`;
 
-  if(s.status==='reveal'||s.status==='over'){if(ui.sheet!=='exit'&&ui.sheet!=='rules')openResult(s)}
+  if(s.status==='reveal'||s.status==='over'){if(endPhase(s)>=2&&ui.sheet!=='exit'&&ui.sheet!=='rules')openResult(s)}
   else if(ui.sheet==='result')closeSheet();
 }
 function oneEach(s){
